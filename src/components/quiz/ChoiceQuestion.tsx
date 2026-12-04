@@ -1,4 +1,4 @@
-import { Check, Minus, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import type { ChoiceDetail } from '../../types/attempt'
 import type { ChoiceOption, ChoiceQuestion as ChoiceQ } from '../../types/question'
 import { isSingleAnswer } from '../../types/question'
@@ -20,29 +20,35 @@ interface Props {
   detail?: ChoiceDetail
 }
 
-function verdict(shouldSelect: boolean, selected: boolean, negated: boolean) {
-  // Wording follows "what had to be marked", never re-negating truth values.
-  if (shouldSelect && selected) return { tone: 'ok', text: 'Správne označené', icon: Check }
-  if (shouldSelect && !selected) return { tone: 'bad', text: negated ? 'Malo byť označené (je nepravdivé)' : 'Malo byť označené', icon: X }
-  if (!shouldSelect && selected) return { tone: 'bad', text: negated ? 'Nemalo byť označené (je pravdivé)' : 'Nemalo byť označené', icon: X }
-  return { tone: 'neutral', text: 'Správne neoznačené', icon: Minus }
+type Tone = 'ok' | 'missed' | 'bad' | 'neutral'
+
+/**
+ * Verdict for one option after evaluation. Speaks in terms of "your answer" and
+ * "the correct answer"; options that were neither picked nor correct get no label.
+ */
+function verdict(shouldSelect: boolean, selected: boolean, single: boolean): { tone: Tone; text: string; icon: typeof Check } | null {
+  if (shouldSelect && selected) return { tone: 'ok', text: single ? 'Tvoja odpoveď – správne' : 'Správne – označil si', icon: Check }
+  if (shouldSelect && !selected) return { tone: 'missed', text: single ? 'Správna odpoveď' : 'Správna – chýba tvoje označenie', icon: Check }
+  if (!shouldSelect && selected) return { tone: 'bad', text: single ? 'Tvoja odpoveď – nesprávne' : 'Nesprávna – nemal si ju označiť', icon: X }
+  return null
 }
 
-const TONE: Record<string, string> = {
+const TONE: Record<Tone, string> = {
   ok: 'border-green-500 bg-green-50 dark:border-green-600 dark:bg-green-950/50',
+  missed: 'border-dashed border-green-500 bg-white dark:border-green-600 dark:bg-slate-900',
   bad: 'border-red-500 bg-red-50 dark:border-red-600 dark:bg-red-950/50',
-  neutral: 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900',
+  neutral: 'border-slate-200 bg-white opacity-60 dark:border-slate-800 dark:bg-slate-900',
 }
-const TONE_TEXT: Record<string, string> = {
+const TONE_TEXT: Record<Tone, string> = {
   ok: 'text-green-800 dark:text-green-300',
+  missed: 'text-green-800 dark:text-green-300',
   bad: 'text-red-800 dark:text-red-300',
-  neutral: 'text-slate-500 dark:text-slate-400',
+  neutral: '',
 }
 
 export function ChoiceQuestion({ question, selected, onChange, locked, optionOrder, detail }: Props) {
   const single = isSingleAnswer(question)
-  const negated = question.instruction === 'select_false'
-  const options: ChoiceOption[] = orderOptions(question.options, optionOrder)
+    const options: ChoiceOption[] = orderOptions(question.options, optionOrder)
   const name = `q-${question.id}`
 
   const toggle = (id: string) => {
@@ -57,14 +63,15 @@ export function ChoiceQuestion({ question, selected, onChange, locked, optionOrd
       {options.map((o, i) => {
         const isSel = selected.includes(o.id)
         const d = detail?.options.find((x) => x.id === o.id)
-        const v = d ? verdict(d.shouldSelect, d.selected, negated) : null
+        const v = d ? verdict(d.shouldSelect, d.selected, single) : null
+        const tone: Tone | null = d ? (v?.tone ?? 'neutral') : null
         const Icon = v?.icon
         return (
           <label
             key={o.id}
             className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors ${
-              v
-                ? TONE[v.tone]
+              tone
+                ? TONE[tone]
                 : isSel
                   ? 'border-indigo-500 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-950/60'
                   : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/60'

@@ -24,35 +24,76 @@ function Mono({ children }: { children: string }) {
   return <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[13px] break-words dark:bg-slate-800">{children}</code>
 }
 
+function AnswerList({ items }: { items: string[] }) {
+  if (items.length === 1) return <span className="break-words whitespace-pre-wrap">{items[0]}</span>
+  return (
+    <ul className="list-disc space-y-0.5 pl-5">
+      {items.map((t) => (
+        <li key={t} className="break-words whitespace-pre-wrap">{t}</li>
+      ))}
+    </ul>
+  )
+}
+
 function ChoiceExplanation({ question, result, optionOrder }: Props) {
   if (!isChoiceQuestion(question) || result.detail.kind !== 'choice') return null
   const negated = question.instruction === 'select_false'
   const detail = result.detail
+  const options = orderOptions(question.options, optionOrder).map((o) => ({ o, d: detail.options.find((x) => x.id === o.id)! }))
+  const correct = options.filter((x) => x.d.shouldSelect)
+  const picked = options.filter((x) => x.d.selected)
   return (
-    <ul className="space-y-2">
-      {orderOptions(question.options, optionOrder).map((o) => {
-        const d = detail.options.find((x) => x.id === o.id)!
-        const ok = d.shouldSelect === d.selected
-        const verdict = d.shouldSelect ? 'Malo byť označené' : 'Nemalo byť označené'
-        return (
-          <li key={o.id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-            <div className="flex items-start gap-2">
-              <StatusIcon status={ok ? 'correct' : 'incorrect'} className="mt-0.5 h-4 w-4" />
-              <div className="min-w-0 flex-1">
-                <p className="font-medium break-words whitespace-pre-wrap">{o.text}</p>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                  <strong className="font-semibold">{verdict}</strong>
-                  {negated && <span>{d.shouldSelect ? ' – tvrdenie je nepravdivé' : ' – tvrdenie je pravdivé'}</span>}
-                  {' · '}Tvoja voľba: {d.selected ? 'označené' : 'neoznačené'}
-                  {!ok && <span className="font-semibold text-red-700 dark:text-red-300"> · tu je chyba</span>}
-                </p>
-                {o.explanation && <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{o.explanation}</p>}
+    <div className="space-y-3">
+      <dl className="grid gap-x-4 gap-y-1 rounded-lg bg-slate-50 p-3 text-sm sm:grid-cols-[auto_1fr] dark:bg-slate-800/50">
+        <dt className="font-semibold text-slate-600 dark:text-slate-400">Tvoja odpoveď:</dt>
+        <dd>{picked.length ? <AnswerList items={picked.map((x) => x.o.text)} /> : <em className="text-slate-500">nič neoznačené</em>}</dd>
+        <dt className="font-semibold text-green-700 dark:text-green-400">Správna odpoveď:</dt>
+        <dd>
+          <AnswerList items={correct.map((x) => x.o.text)} />
+        </dd>
+      </dl>
+      {negated && <p className="text-xs text-slate-600 dark:text-slate-400">Pokyn bol označiť nepravdivé tvrdenia – správna odpoveď sú teda tie nepravdivé.</p>}
+      <ul className="space-y-2">
+        {options.map(({ o, d }) => {
+          const wrongPick = d.selected && !d.shouldSelect
+          const missed = !d.selected && d.shouldSelect
+          return (
+            <li
+              key={o.id}
+              className={`rounded-lg border p-3 ${
+                d.shouldSelect ? 'border-green-300 dark:border-green-900' : wrongPick ? 'border-red-300 dark:border-red-900' : 'border-slate-200 dark:border-slate-800'
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-1.5">
+                {d.shouldSelect ? (
+                  <span className="rounded bg-green-100 px-1.5 py-0.5 text-xs font-semibold text-green-800 dark:bg-green-950 dark:text-green-300">
+                    {negated ? 'Správna voľba (nepravdivé tvrdenie)' : 'Správna odpoveď'}
+                  </span>
+                ) : (
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                    {negated ? 'Pravdivé tvrdenie – neoznačovať' : 'Nesprávna možnosť'}
+                  </span>
+                )}
+                {d.selected && (
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-xs font-semibold ${
+                      wrongPick ? 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300' : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300'
+                    }`}
+                  >
+                    Tvoja voľba
+                  </span>
+                )}
+                {missed && (
+                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">Neoznačil si</span>
+                )}
               </div>
-            </div>
-          </li>
-        )
-      })}
-    </ul>
+              <p className="mt-1.5 font-medium break-words whitespace-pre-wrap">{o.text}</p>
+              {o.explanation && <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{o.explanation}</p>}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }
 

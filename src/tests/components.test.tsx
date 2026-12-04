@@ -99,19 +99,20 @@ describe('code_fill inline dropdowns', () => {
 })
 
 describe('choice questions', () => {
-  it('multi select_false highlights the instruction, not the answer; wording "malo byť označené"', () => {
+  it('multi select_false highlights the instruction, not the answer; clear verdict wording', () => {
     const q = getQuestion('w01-014')!
     const { container } = render(<Harness question={q} />)
     expect(screen.getByText(/Pokyn: označ/)).toBeInTheDocument()
     expect(screen.getAllByRole('checkbox')).toHaveLength(5)
     // nothing reveals correctness before submission
-    expect(container.innerHTML).not.toMatch(/Malo byť|Nemalo|Správne označené/)
+    expect(container.innerHTML).not.toMatch(/Správna odpoveď|Tvoja voľba|chýba tvoje označenie/)
     fireEvent.click(screen.getByRole('checkbox', { name: /Outer test sa môže použiť/ })) // o2 (should be marked)
     fireEvent.click(screen.getByRole('checkbox', { name: /Inner CV vyberá/ })) // o1 (true → should NOT be marked)
     fireEvent.click(screen.getByRole('button', { name: 'Vyhodnotiť' }))
     expect(screen.getByRole('status')).toHaveTextContent('Nie úplne správne')
-    expect(screen.getAllByText(/Nemalo byť označené/).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/Malo byť označené/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Nesprávna – nemal si ju označiť/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Správne – označil si/).length).toBeGreaterThan(0)
+    expect(screen.getByText('Správna odpoveď:')).toBeInTheDocument()
     for (const c of screen.getAllByRole('checkbox')) expect(c).toBeDisabled()
   })
 
