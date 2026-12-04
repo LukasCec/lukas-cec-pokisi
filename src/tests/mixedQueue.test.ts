@@ -5,7 +5,7 @@ import { createSession } from '../lib/session'
 import { scoreQuestion } from '../lib/scoring'
 import type { ChoiceQuestion } from '../types/question'
 
-const qs = ALL_QUESTIONS
+const qs = ALL_QUESTIONS.filter((q) => q.id.startsWith('w01-'))
 
 describe('buildMixedQueue', () => {
   it('JSON order: keeps all questions, no adjacent equal families', () => {

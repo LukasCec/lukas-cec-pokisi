@@ -43,7 +43,7 @@ back/forward aj priamy odkaz na otázku bez akejkoľvek konfigurácie servera. B
 ```
 src/
   app/          App (router), StoreProvider (Context + reducer, perzistencia), store.ts (čistý reducer), ErrorBoundary
-  data/         weeks/week01.json, registry.ts (import.meta.glob), validate.ts (runtime validácia), catalog.ts, labels.ts
+  data/         weeks/week01–03.json, registry.ts (import.meta.glob), validate.ts (runtime validácia), catalog.ts, labels.ts
   types/        Question (discriminated union), Attempt, Session
   components/
     layout/     AppLayout (ľavá navigácia / mobilná lišta), NoticeBar
@@ -69,11 +69,11 @@ scripts/validate-questions.mjs
 | `#/review` | otázky s poslednou chybnou/čiastočnou odpoveďou, prípadne nikdy nezodpovedané |
 | `#/settings` | téma, miešanie, bodovanie, zalamovanie kódu, export/import, reset |
 
-## Ako pridať nový týždeň (napr. `week02.json`)
+## Ako pridať nový týždeň (napr. `week04.json`)
 
 Quiz renderer ani žiadny iný kód netreba meniť.
 
-1. Vytvor `src/data/weeks/week02.json` s rovnakou schémou ako `week01.json`:
+1. Vytvor `src/data/weeks/week04.json` s rovnakou schémou ako `week01.json`:
    ```json
    {
      "schemaVersion": 1,

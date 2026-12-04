@@ -37,6 +37,25 @@ const TOPIC_LABELS: Record<string, string> = {
   target_leakage: 'Target leakage',
   metrics: 'Metriky',
   feature_selection: 'Výber príznakov (feature selection)',
+  // Week 2
+  embedded: 'Embedded výber (feature importances)',
+  rfe: 'RFE (rekurzívna eliminácia)',
+  pca: 'PCA',
+  tsne: 't-SNE',
+  umap: 'UMAP',
+  nonlinear_reduction: 'Nelineárna redukcia dimenzie',
+  trustworthiness: 'Trustworthiness',
+  silhouette: 'Silhouette skóre',
+  synthetic: 'Syntetické dáta (make_classification)',
+  // Week 3
+  polynomial: 'Polynomické príznaky',
+  regularization: 'Ridge, Lasso, Elastic Net',
+  regularization_path: 'Regularizačná cesta',
+  validation_curve: 'Validačná krivka',
+  overfitting: 'Overfitting, bias a variance',
+  bootstrap: 'Bootstrap a stabilita výberu',
+  coefficients: 'Koeficienty modelu',
+  final_evaluation: 'Finálne hodnotenie na teste',
 }
 
 export function topicLabel(topic: string): string {

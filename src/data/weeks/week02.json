@@ -1,0 +1,4642 @@
+{
+  "schemaVersion": 1,
+  "week": 2,
+  "title": "Výber príznakov a redukcia dimenzionality",
+  "description": "Autorské otázky podľa krokov cvičenia 2 a doplnkové príklady v štýle zápočtu. Ilustračné grafy sú označené; nejde o oficiálne otázky Moodle.",
+  "sources": [
+    {
+      "title": "POK-ISI — Cvičenie 2",
+      "url": "https://pok-isi.fei.tuke.sk/02-vyber-priznakov-redukcia.html"
+    },
+    {
+      "title": "Scikit-learn — PCA",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html"
+    },
+    {
+      "title": "Scikit-learn — RFE",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html"
+    },
+    {
+      "title": "Scikit-learn — OneHotEncoder",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html"
+    },
+    {
+      "title": "UMAP — parametre",
+      "url": "https://umap-learn.readthedocs.io/en/latest/parameters.html"
+    }
+  ],
+  "questions": [
+    {
+      "type": "theory_multi",
+      "topic": "umap",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o parametroch UMAP.",
+      "explanation": "n_neighbors určuje mierku susedstiev, min_dist ovplyvňuje kompaktnosť projekcie.",
+      "options": [
+        {
+          "id": "o3",
+          "text": "n_components=2 určuje počet zhlukov.",
+          "explanation": "Určuje rozmer."
+        },
+        {
+          "id": "o2",
+          "text": "Menšie min_dist umožňuje tesnejšie zoskupenie bodov.",
+          "explanation": "Ovplyvňuje minimálnu kompaktnosť."
+        },
+        {
+          "id": "o4",
+          "text": "metric=\"euclidean\" je klasifikačná metrika accuracy.",
+          "explanation": "Je to metrika vzdialenosti."
+        },
+        {
+          "id": "o5",
+          "text": "UMAP umožňuje transformovať nové dáta pomocou natrénovaného objektu.",
+          "explanation": "Má transform API."
+        },
+        {
+          "id": "o1",
+          "text": "Menšie n_neighbors typicky kladie väčší dôraz na lokálnu štruktúru.",
+          "explanation": "Menšie susedstvá."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "id": "w02-001"
+    },
+    {
+      "type": "code_multi",
+      "topic": "trustworthiness",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia.",
+      "explanation": "Trustworthiness vyžaduje rovnaké vzorky v rovnakom poradí a platný počet susedov.",
+      "code": "score = trustworthiness(X_orig, X_proj, n_neighbors=10)",
+      "options": [
+        {
+          "id": "o5",
+          "text": "Funkcia potrebuje y ako druhý argument.",
+          "explanation": "Druhý argument je projekcia."
+        },
+        {
+          "id": "o4",
+          "text": "n_neighbors určuje mierku kontroly lokálnej štruktúry.",
+          "explanation": "Áno."
+        },
+        {
+          "id": "o3",
+          "text": "Score 1 znamená dokonalú klasifikačnú accuracy.",
+          "explanation": "Nemá priamy vzťah k presnosti tried."
+        },
+        {
+          "id": "o1",
+          "text": "X_proj môže obsahovať iné osoby než X_orig, stačí rovnaký počet.",
+          "explanation": "Porovnáva susedstvá tých istých vzoriek."
+        },
+        {
+          "id": "o2",
+          "text": "Score je medzi 0 a 1.",
+          "explanation": "Platí pre trustworthiness."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "id": "w02-002"
+    },
+    {
+      "type": "true_false",
+      "topic": "umap",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "UMAP(n_components=2, n_neighbors=15, min_dist=0.1) vytvorí presne 15 zhlukov.",
+      "explanation": "n_neighbors určuje veľkosť lokálneho susedstva, nie počet klastrov.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "n_neighbors určuje veľkosť lokálneho susedstva, nie počet klastrov."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "n_neighbors určuje veľkosť lokálneho susedstva, nie počet klastrov."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w02-003"
+    },
+    {
+      "type": "short_answer",
+      "topic": "feature_selection",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Tri metódy vybrali príznaky A, B, C. Vypočítaj prieniky.",
+      "explanation": "Prienik nie je zjednotenie, symetrický rozdiel vylúči spoločné prvky.",
+      "code": "A = {'age', 'job', 'balance', 'housing'}\nB = {'age', 'duration', 'balance', 'loan'}\nC = {'balance', 'housing', 'loan', 'day'}",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "len(A & B)",
+          "kind": "integer",
+          "expected": 2,
+          "explanation": "age, balance."
+        },
+        {
+          "id": "f2",
+          "label": "len(A & C)",
+          "kind": "integer",
+          "expected": 2,
+          "explanation": "balance, housing."
+        },
+        {
+          "id": "f3",
+          "label": "len(A & B & C)",
+          "kind": "integer",
+          "expected": 1,
+          "explanation": "Iba balance."
+        },
+        {
+          "id": "f4",
+          "label": "len(A ^ B)",
+          "kind": "integer",
+          "expected": 4,
+          "explanation": "job,housing,duration,loan."
+        }
+      ],
+      "id": "w02-004"
+    },
+    {
+      "type": "code_fill",
+      "topic": "encoding",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň predspracovanie po rozdelení dát. Zachovaj názvy príznakov a povoľ neznáme kategórie.",
+      "explanation": "Encoder a scaler sú naučené iba na tréningu; výstup je DataFrame.",
+      "code": "cat = X_train_raw.select_dtypes({{b1}}).columns.tolist()\nnum = X_train_raw.select_dtypes({{b2}}).columns.tolist()\nprep = ColumnTransformer([\n    ('cat', OneHotEncoder({{b3}}, {{b4}}), cat),\n    ('num', StandardScaler(), num)\n], verbose_feature_names_out=False)\nprep.set_output({{b5}})\nX_train = prep.{{b6}}(X_train_raw)\nX_test = prep.{{b7}}(X_test_raw)",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o1",
+              "text": "exclude=\"number\"",
+              "explanation": "Vyberá nečíselné stĺpce."
+            },
+            {
+              "id": "o2",
+              "text": "include=\"number\"",
+              "explanation": "Vyberá čísla."
+            },
+            {
+              "id": "o3",
+              "text": "drop=\"number\"",
+              "explanation": "Neplatný parameter."
+            },
+            {
+              "id": "o4",
+              "text": "axis=1",
+              "explanation": "Nejde o výber dtype."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Vyberá nečíselné stĺpce."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o4",
+              "text": "dtype=\"number\"",
+              "explanation": "Nesprávny názov argumentu."
+            },
+            {
+              "id": "o2",
+              "text": "exclude=\"number\"",
+              "explanation": "Vyberá nečíselné."
+            },
+            {
+              "id": "o3",
+              "text": "include=\"object\"",
+              "explanation": "Vyberá objekty."
+            },
+            {
+              "id": "o1",
+              "text": "include=\"number\"",
+              "explanation": "Vyberá numerické stĺpce."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Vyberá numerické stĺpce."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o2",
+              "text": "handle_unknown=\"error\"",
+              "explanation": "Vyvolá chybu."
+            },
+            {
+              "id": "o4",
+              "text": "handle_unknown=True",
+              "explanation": "Neplatná hodnota."
+            },
+            {
+              "id": "o3",
+              "text": "unknown=\"ignore\"",
+              "explanation": "Neplatný parameter."
+            },
+            {
+              "id": "o1",
+              "text": "handle_unknown=\"ignore\"",
+              "explanation": "Neznáme kategórie nespôsobia chybu."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Neznáme kategórie nespôsobia chybu."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o2",
+              "text": "sparse_output=True",
+              "explanation": "Pandas výstup tu nepodporuje sparse."
+            },
+            {
+              "id": "o1",
+              "text": "sparse_output=False",
+              "explanation": "Hustý výstup kompatibilný s pandas."
+            },
+            {
+              "id": "o4",
+              "text": "drop=False",
+              "explanation": "Neurčuje hustotu a nie je platná voľba."
+            },
+            {
+              "id": "o3",
+              "text": "sparse_outputs=False",
+              "explanation": "Preklep."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Hustý výstup kompatibilný s pandas."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o3",
+              "text": "transform=\"numpy\"",
+              "explanation": "Nie je voľba set_output."
+            },
+            {
+              "id": "o2",
+              "text": "output=\"pandas\"",
+              "explanation": "Nesprávny argument."
+            },
+            {
+              "id": "o1",
+              "text": "transform=\"pandas\"",
+              "explanation": "Vráti DataFrame."
+            },
+            {
+              "id": "o4",
+              "text": "pandas=True",
+              "explanation": "Neplatné."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Vráti DataFrame."
+        },
+        {
+          "id": "b6",
+          "options": [
+            {
+              "id": "o2",
+              "text": "transform",
+              "explanation": "Objekt ešte nie je fitovaný."
+            },
+            {
+              "id": "o3",
+              "text": "fit",
+              "explanation": "Vráti estimator, nie dáta."
+            },
+            {
+              "id": "o4",
+              "text": "predict",
+              "explanation": "Nie je prediktor."
+            },
+            {
+              "id": "o1",
+              "text": "fit_transform",
+              "explanation": "Naučí a aplikuje na tréningu."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Naučí a aplikuje na tréningu."
+        },
+        {
+          "id": "b7",
+          "options": [
+            {
+              "id": "o4",
+              "text": "predict",
+              "explanation": "Neplatná operácia."
+            },
+            {
+              "id": "o2",
+              "text": "fit_transform",
+              "explanation": "Fitovanie na teste."
+            },
+            {
+              "id": "o3",
+              "text": "fit",
+              "explanation": "Preučenie na teste."
+            },
+            {
+              "id": "o1",
+              "text": "transform",
+              "explanation": "Aplikuje naučené pravidlá."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Aplikuje naučené pravidlá."
+        }
+      ],
+      "id": "w02-005"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "nonlinear_reduction",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Z grafu trustworthiness pri rôznych nastaveniach vyber pravdivé tvrdenia.",
+      "explanation": "Výsledky hyperparametrov závisia od dát a zvolenej metriky.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Z grafu možno určiť presný počet prirodzených zhlukov.",
+          "explanation": "Graf neobsahuje zhluky."
+        },
+        {
+          "id": "o3",
+          "text": "n_neighbors=50 musí všeobecne maximalizovať trustworthiness.",
+          "explanation": "V grafe to neplatí a neexistuje taká záruka."
+        },
+        {
+          "id": "o1",
+          "text": "Najvyššia hodnota je pri n_neighbors=15 a min_dist=0.1.",
+          "explanation": "0,96."
+        },
+        {
+          "id": "o5",
+          "text": "Zmena min_dist môže zmeniť kvalitu lokálneho susedstva.",
+          "explanation": "Pri rovnakom n_neighbors vidno rôzne hodnoty."
+        },
+        {
+          "id": "o2",
+          "text": "Pri min_dist=0.5 je maximum tiež pri 15.",
+          "explanation": "0,94."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "line",
+        "xLabel": "n_neighbors",
+        "yLabel": "Trustworthiness",
+        "x": [
+          "5",
+          "15",
+          "50"
+        ],
+        "series": [
+          {
+            "name": "UMAP, min_dist=0.1",
+            "values": [
+              0.92,
+              0.96,
+              0.91
+            ]
+          },
+          {
+            "name": "UMAP, min_dist=0.5",
+            "values": [
+              0.89,
+              0.94,
+              0.93
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w02-006"
+    },
+    {
+      "type": "theory_single",
+      "topic": "tsne",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ktorý parameter t-SNE určuje efektívnu mierku lokálneho susedstva?",
+      "explanation": "Perplexity súvisí s efektívnym počtom susedov, nie s počtom tried.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "perplexity",
+          "explanation": "Mierka susedstva."
+        },
+        {
+          "id": "o2",
+          "text": "min_dist",
+          "explanation": "Parameter UMAP."
+        },
+        {
+          "id": "o3",
+          "text": "n_estimators",
+          "explanation": "Počet stromov."
+        },
+        {
+          "id": "o4",
+          "text": "n_components",
+          "explanation": "Rozmer projekcie."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-007"
+    },
+    {
+      "type": "code_single",
+      "topic": "encoding",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Koľko stĺpcov má výsledok, ak sú city kategórie A,B,C a gender M,F?",
+      "explanation": "Pri drop=None jeden stĺpec na kategóriu, 3+2=5.",
+      "code": "Z = OneHotEncoder(drop=None, sparse_output=False).fit_transform(X[['city','gender']])",
+      "options": [
+        {
+          "id": "o2",
+          "text": "2",
+          "explanation": "Pôvodný počet."
+        },
+        {
+          "id": "o4",
+          "text": "6",
+          "explanation": "Kategórie sa nesčítavajú kartézskym súčinom."
+        },
+        {
+          "id": "o1",
+          "text": "5",
+          "explanation": "Tri plus dva."
+        },
+        {
+          "id": "o3",
+          "text": "3",
+          "explanation": "Výsledok pri drop=first."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-008"
+    },
+    {
+      "type": "code_fill",
+      "topic": "umap",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň UMAP podľa konfigurácie cvičenia a jeho použitie na nezávislom teste.",
+      "explanation": "UMAP môže byť na rozdiel od sklearn TSNE súčasťou train/test postupu.",
+      "code": "reducer = umap.UMAP({{b1}}, {{b2}}, {{b3}}, metric='euclidean', random_state=42)\nA = reducer.{{b4}}(X_train)\nB = reducer.{{b5}}(X_test)",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o1",
+              "text": "n_components=2",
+              "explanation": "Rozmer projekcie."
+            },
+            {
+              "id": "o4",
+              "text": "k=2",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o3",
+              "text": "n_features=2",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o2",
+              "text": "n_clusters=2",
+              "explanation": "Neplatné."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Rozmer projekcie."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o4",
+              "text": "n_estimators=15",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o1",
+              "text": "n_neighbors=15",
+              "explanation": "Počet susedov."
+            },
+            {
+              "id": "o2",
+              "text": "perplexity=15",
+              "explanation": "t-SNE parameter."
+            },
+            {
+              "id": "o3",
+              "text": "neighbors=15",
+              "explanation": "Nesprávny názov."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Počet susedov."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o3",
+              "text": "max_iter=0.1",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o4",
+              "text": "alpha=0.1",
+              "explanation": "Neplatný argument UMAP."
+            },
+            {
+              "id": "o1",
+              "text": "min_dist=0.1",
+              "explanation": "Kompaktnosť projekcie."
+            },
+            {
+              "id": "o2",
+              "text": "min_distance=0.1",
+              "explanation": "Preklep."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Kompaktnosť projekcie."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o4",
+              "text": "fit",
+              "explanation": "Vracia objekt."
+            },
+            {
+              "id": "o3",
+              "text": "predict",
+              "explanation": "Nejde o klasifikátor."
+            },
+            {
+              "id": "o2",
+              "text": "transform",
+              "explanation": "Nenaučený objekt."
+            },
+            {
+              "id": "o1",
+              "text": "fit_transform",
+              "explanation": "Naučí projekciu na tréningu."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Naučí projekciu na tréningu."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o2",
+              "text": "fit_transform",
+              "explanation": "Nová báza z testu."
+            },
+            {
+              "id": "o3",
+              "text": "fit",
+              "explanation": "Preučenie na teste."
+            },
+            {
+              "id": "o4",
+              "text": "predict",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o1",
+              "text": "transform",
+              "explanation": "Aplikuje naučenú projekciu."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Aplikuje naučenú projekciu."
+        }
+      ],
+      "id": "w02-009"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "pca",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o PCA.",
+      "explanation": "PCA centruje a vytvára ortogonálne lineárne komponenty; škálovanie môže zmeniť výsledok.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Veľký vysvetlený rozptyl nemusí znamenať vysokú prediktívnosť.",
+          "explanation": "Rozptyl nie je vzťah k y."
+        },
+        {
+          "id": "o1",
+          "text": "Komponenty sú lineárne kombinácie vstupov.",
+          "explanation": "Nejde o výber pôvodných stĺpcov."
+        },
+        {
+          "id": "o5",
+          "text": "PCA potrebuje známe štítky tried.",
+          "explanation": "Je nesupervidovaná."
+        },
+        {
+          "id": "o2",
+          "text": "PCA je citlivá na rozdielne škály príznakov.",
+          "explanation": "Rozptyl závisí od jednotiek."
+        },
+        {
+          "id": "o3",
+          "text": "PCA automaticky štandardizuje všetky príznaky na rozptyl 1.",
+          "explanation": "Centruje, ale neškáluje na jednotkovú varianciu."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w02-010"
+    },
+    {
+      "type": "code_multi",
+      "topic": "feature_selection",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia.",
+      "explanation": "Selector hodnotí jednotlivé stĺpce, maska je veľká ako vstupný počet príznakov.",
+      "code": "# X_train.shape = (36168, 50)\ns = SelectKBest(f_classif, k=10).fit(X_train, y_train)\nmask = s.get_support()\nZ = s.transform(X_test)",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Po transformácii má Z 10 stĺpcov.",
+          "explanation": "Presne k stĺpcov."
+        },
+        {
+          "id": "o5",
+          "text": "s.scores_ obsahuje 50 hodnôt.",
+          "explanation": "Jedno skóre na každý pôvodný stĺpec."
+        },
+        {
+          "id": "o1",
+          "text": "mask má tvar (10,).",
+          "explanation": "Maska má 50 pozícií."
+        },
+        {
+          "id": "o3",
+          "text": "F-skóre sa pri transform(X_test) počíta z y_test.",
+          "explanation": "Transform používa naučený výber."
+        },
+        {
+          "id": "o4",
+          "text": "Výsledné stĺpce sú zoradené od najvyššieho F-skóre.",
+          "explanation": "Zachovávajú pôvodné poradie."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o4"
+      ],
+      "instruction": "select_false",
+      "id": "w02-011"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "embedded",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Graf MDI dôležitostí. Označ pravdivé tvrdenia.",
+      "explanation": "MDI hodnotí príspevok k deleniam, nie smer závislosti.",
+      "options": [
+        {
+          "id": "o5",
+          "text": "Súčet zobrazených štyroch hodnôt je 1.",
+          "explanation": "0,16+0,09+0,51+0,24=1."
+        },
+        {
+          "id": "o4",
+          "text": "job je kauzálne bezvýznamný.",
+          "explanation": "Nízka MDI nie je dôkaz kauzality."
+        },
+        {
+          "id": "o1",
+          "text": "balance má najvyššiu dôležitosť.",
+          "explanation": "0,51 je maximum."
+        },
+        {
+          "id": "o3",
+          "text": "housing má negatívny účinok na y.",
+          "explanation": "Graf neobsahuje smer účinku."
+        },
+        {
+          "id": "o2",
+          "text": "Pri výbere top 2 sa ponechá balance a housing.",
+          "explanation": "0,51 a 0,24."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "bar",
+        "xLabel": "Príznak",
+        "yLabel": "Dôležitosť",
+        "x": [
+          "age",
+          "job",
+          "balance",
+          "housing"
+        ],
+        "series": [
+          {
+            "name": "MDI",
+            "values": [
+              0.16,
+              0.09,
+              0.51,
+              0.24
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w02-012"
+    },
+    {
+      "type": "short_answer",
+      "topic": "pca",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "X_train má 80 riadkov a 50 príznakov, X_test má 20 riadkov. Urči rozmery po PCA a rekonštrukcii.",
+      "explanation": "inverse_transform obnovuje rozmer, nie nutne pôvodné hodnoty.",
+      "code": "pca = PCA(n_components=10)\nA = pca.fit_transform(X_train)\nB = pca.transform(X_test)\nC = pca.inverse_transform(B)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "A.shape",
+          "kind": "shape",
+          "expected": [
+            80,
+            10
+          ],
+          "explanation": "80 vzoriek, 10 komponentov."
+        },
+        {
+          "id": "f2",
+          "label": "B.shape",
+          "kind": "shape",
+          "expected": [
+            20,
+            10
+          ],
+          "explanation": "20 testovacích vzoriek."
+        },
+        {
+          "id": "f3",
+          "label": "pca.components_.shape",
+          "kind": "shape",
+          "expected": [
+            10,
+            50
+          ],
+          "explanation": "Každý smer má 50 váh."
+        },
+        {
+          "id": "f4",
+          "label": "C.shape",
+          "kind": "shape",
+          "expected": [
+            20,
+            50
+          ],
+          "explanation": "Rekonštrukcia do pôvodného priestoru."
+        }
+      ],
+      "id": "w02-013"
+    },
+    {
+      "type": "true_false",
+      "topic": "pca",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ak PCA(n_components=2) vysvetľuje len 40 % rozptylu, model na dvoch komponentoch musí mať ROC AUC menšiu než 0,4.",
+      "explanation": "Podiel rozptylu a ROC AUC sú odlišné veličiny; prediktívny signál nemusí byť úmerný rozptylu.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Podiel rozptylu a ROC AUC sú odlišné veličiny; prediktívny signál nemusí byť úmerný rozptylu."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Podiel rozptylu a ROC AUC sú odlišné veličiny; prediktívny signál nemusí byť úmerný rozptylu."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w02-014"
+    },
+    {
+      "type": "theory_single",
+      "topic": "rfe",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo presne znamená step=2 v RFE?",
+      "explanation": "Pri celočíselnom step RFE odoberá najviac daný počet príznakov v jednom kole eliminácie.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Používa dve triedy.",
+          "explanation": "step nesúvisí s triedami."
+        },
+        {
+          "id": "o1",
+          "text": "Odstráni najviac dva príznaky v každom eliminačnom kole.",
+          "explanation": "Posledný krok môže odstrániť menej."
+        },
+        {
+          "id": "o3",
+          "text": "Ponechá presne dva príznaky.",
+          "explanation": "To určuje n_features_to_select."
+        },
+        {
+          "id": "o2",
+          "text": "Trénuje len dva modely.",
+          "explanation": "Počet kôl závisí od rozmerov."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-015"
+    },
+    {
+      "type": "code_single",
+      "topic": "numpy_pandas",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo vypíše kód?",
+      "explanation": "Maska bool vyberie indexy True, np.where vracia tuple polí.",
+      "code": "mask = np.array([True, False, True, False])\nprint(np.where(mask)[0])",
+      "options": [
+        {
+          "id": "o3",
+          "text": "[True, False, True, False]",
+          "explanation": "Maska nie indexy."
+        },
+        {
+          "id": "o1",
+          "text": "[0, 2]",
+          "explanation": "True na 0 a 2."
+        },
+        {
+          "id": "o2",
+          "text": "[1, 3]",
+          "explanation": "False na 1 a 3."
+        },
+        {
+          "id": "o4",
+          "text": "2",
+          "explanation": "Počet True, nie pole."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-016"
+    },
+    {
+      "type": "code_fill",
+      "topic": "synthetic",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň generovanie dát s prvými 10 informatívnymi stĺpcami a presne 10 vybranými pomocou RF.",
+      "explanation": "Pri generovaní poznáme indexy signálu a pri výbere nastavíme presný limit.",
+      "code": "X, y = make_classification(n_samples=1500, n_features=500,\n    {{b1}}, n_redundant=0, n_repeated=0, {{b2}}, random_state=42)\nrf = RandomForestClassifier(n_estimators=300).fit(X_train, y_train)\ns = SelectFromModel(rf, {{b3}}, {{b4}}, {{b5}})\ncols = s.get_support(indices=True)",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o3",
+              "text": "n_redundant=10",
+              "explanation": "Nejde o informatívne."
+            },
+            {
+              "id": "o1",
+              "text": "n_informative=10",
+              "explanation": "Informatívne stĺpce."
+            },
+            {
+              "id": "o4",
+              "text": "k=10",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o2",
+              "text": "n_features=10",
+              "explanation": "Duplicitný parameter a zlý rozmer."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Informatívne stĺpce."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o4",
+              "text": "random=False",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o1",
+              "text": "shuffle=False",
+              "explanation": "Zachová poradie druhov príznakov."
+            },
+            {
+              "id": "o3",
+              "text": "stratify=False",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o2",
+              "text": "shuffle=True",
+              "explanation": "Premieša stĺpce."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Zachová poradie druhov príznakov."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o2",
+              "text": "prefit=False",
+              "explanation": "Pred transform treba fitovať selector."
+            },
+            {
+              "id": "o4",
+              "text": "fitted=True",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o1",
+              "text": "prefit=True",
+              "explanation": "RF už je natrénovaný."
+            },
+            {
+              "id": "o3",
+              "text": "fit=True",
+              "explanation": "Neplatné."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "RF už je natrénovaný."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o2",
+              "text": "n_features_to_select=10",
+              "explanation": "RFE parameter."
+            },
+            {
+              "id": "o3",
+              "text": "k=10",
+              "explanation": "SelectKBest parameter."
+            },
+            {
+              "id": "o4",
+              "text": "n_components=10",
+              "explanation": "PCA parameter."
+            },
+            {
+              "id": "o1",
+              "text": "max_features=10",
+              "explanation": "Najviac 10 vybraných."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Najviac 10 vybraných."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o4",
+              "text": "threshold=1.0",
+              "explanation": "Môže vyradiť všetky."
+            },
+            {
+              "id": "o3",
+              "text": "threshold=np.inf",
+              "explanation": "Nevyberie konečné hodnoty."
+            },
+            {
+              "id": "o2",
+              "text": "threshold=\"mean\"",
+              "explanation": "Môže vybrať menej."
+            },
+            {
+              "id": "o1",
+              "text": "threshold=-np.inf",
+              "explanation": "Žiadny ďalší prah na konečné dôležitosti."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Žiadny ďalší prah na konečné dôležitosti."
+        }
+      ],
+      "id": "w02-017"
+    },
+    {
+      "type": "theory_single",
+      "topic": "pca",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ktorý atribút udáva podiel celkového rozptylu vysvetlený každou komponentou?",
+      "explanation": "explained_variance_ratio_ je podiel, explained_variance_ je absolútny rozptyl.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "feature_importances_",
+          "explanation": "Stromová dôležitosť."
+        },
+        {
+          "id": "o2",
+          "text": "explained_variance_",
+          "explanation": "Absolútny rozptyl."
+        },
+        {
+          "id": "o1",
+          "text": "explained_variance_ratio_",
+          "explanation": "Podiely rozptylu."
+        },
+        {
+          "id": "o3",
+          "text": "components_",
+          "explanation": "Vektory smerov komponentov."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-018"
+    },
+    {
+      "type": "code_single",
+      "topic": "rfe",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo vypíše kód?",
+      "explanation": "Ranking 1 označuje vybrané príznaky.",
+      "code": "ranking = np.array([3, 1, 2, 1, 4])\nprint((ranking == 1).sum())",
+      "options": [
+        {
+          "id": "o1",
+          "text": "2",
+          "explanation": "Dve hodnoty sú 1."
+        },
+        {
+          "id": "o3",
+          "text": "3",
+          "explanation": "Tri príznaky sú odstránené."
+        },
+        {
+          "id": "o4",
+          "text": "1",
+          "explanation": "Hodnota ranku nie počet."
+        },
+        {
+          "id": "o2",
+          "text": "5",
+          "explanation": "Celkový počet príznakov."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-019"
+    },
+    {
+      "type": "true_false",
+      "topic": "pca",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Pri numerických príznakoch so StandardScaler a neškálovaných one-hot stĺpcoch nemajú všetky vstupy PCA automaticky rovnaký rozptyl.",
+      "explanation": "Binárny stĺpec má rozptyl p(1−p) najviac 0,25, zatiaľ čo nekonštantné štandardizované numerické vstupy majú populačný rozptyl 1.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Binárny stĺpec má rozptyl p(1−p) najviac 0,25, zatiaľ čo nekonštantné štandardizované numerické vstupy majú populačný rozptyl 1."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Binárny stĺpec má rozptyl p(1−p) najviac 0,25, zatiaľ čo nekonštantné štandardizované numerické vstupy majú populačný rozptyl 1."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-020"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "pca",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia o rozptyle jednotlivých komponentov.",
+      "explanation": "Tu graf zobrazuje jednotlivé podiely, nie kumulatívne.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Prvé dva komponenty vysvetľujú 46 %.",
+          "explanation": "Spolu 70 %."
+        },
+        {
+          "id": "o3",
+          "text": "Na 95 % treba všetkých päť komponentov.",
+          "explanation": "Štyri dávajú 95 % podľa zadaných hodnôt."
+        },
+        {
+          "id": "o5",
+          "text": "Graf udáva accuracy klasifikátora na každom komponente.",
+          "explanation": "Ide o rozptyl."
+        },
+        {
+          "id": "o4",
+          "text": "Piaty komponent vysvetľuje 5 %.",
+          "explanation": "Hodnota 0,05."
+        },
+        {
+          "id": "o2",
+          "text": "Prvé tri komponenty vysvetľujú 85 %.",
+          "explanation": "0,46+0,24+0,15=0,85."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "chart": {
+        "kind": "bar",
+        "xLabel": "Komponent",
+        "yLabel": "Podiel rozptylu",
+        "x": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "series": [
+          {
+            "name": "Explained variance ratio",
+            "values": [
+              0.46,
+              0.24,
+              0.15,
+              0.1,
+              0.05
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w02-021"
+    },
+    {
+      "type": "short_answer",
+      "topic": "encoding",
+      "difficulty": "hard",
+      "origin": "discord_inspired",
+      "prompt": "Tréning má 200 riadkov, test 50. X má age, income, city (4 kategórie) a job (5 kategórií). Drop first a remainder passthrough. V teste je neznáme city.",
+      "explanation": "Test transformuje podľa kategórií z tréningu.",
+      "code": "enc = ColumnTransformer([('cat', OneHotEncoder(drop='first', handle_unknown='ignore'), ['city','job'])], remainder='passthrough')\nA = enc.fit_transform(X_train)\nB = enc.transform(X_test)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "A.shape",
+          "kind": "shape",
+          "expected": [
+            200,
+            9
+          ],
+          "explanation": "3+4+2=9."
+        },
+        {
+          "id": "f2",
+          "label": "B.shape",
+          "kind": "shape",
+          "expected": [
+            50,
+            9
+          ],
+          "explanation": "Neznáma kategória nepridá stĺpec."
+        },
+        {
+          "id": "f3",
+          "label": "Počet one-hot stĺpcov",
+          "kind": "integer",
+          "expected": 7,
+          "explanation": "3+4."
+        },
+        {
+          "id": "f4",
+          "label": "Počet numerických stĺpcov",
+          "kind": "integer",
+          "expected": 2,
+          "explanation": "age a income."
+        }
+      ],
+      "id": "w02-022"
+    },
+    {
+      "type": "theory_single",
+      "topic": "feature_selection",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Aký je rozdiel medzi výberom príznakov a PCA?",
+      "explanation": "Výber ponecháva originálne stĺpce, PCA vytvára nové súradnice.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Výber môže zachovať pôvodnú interpretovateľnosť príznakov.",
+          "explanation": "PCA kombinuje vstupy."
+        },
+        {
+          "id": "o2",
+          "text": "PCA vždy zachová všetky pôvodné stĺpce.",
+          "explanation": "Redukuje na nové komponenty."
+        },
+        {
+          "id": "o3",
+          "text": "Výber príznakov vždy využíva y.",
+          "explanation": "Existujú aj nesupervidované selektory."
+        },
+        {
+          "id": "o4",
+          "text": "PCA redukuje riadky, výber stĺpce.",
+          "explanation": "Obe typicky redukujú stĺpce."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-023"
+    },
+    {
+      "type": "code_multi",
+      "topic": "rfe",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia o RFE.",
+      "explanation": "RFE opakovane trénuje estimator a počet odstránených stĺpcov závisí od step.",
+      "code": "rfe = RFE(LogisticRegression(max_iter=1000), n_features_to_select=10, step=1)\nrfe.fit(X_train, y_train)",
+      "options": [
+        {
+          "id": "o1",
+          "text": "RFE podporuje len RandomForestClassifier.",
+          "explanation": "Podporuje aj logistickú regresiu s coef_."
+        },
+        {
+          "id": "o5",
+          "text": "Transformácia RFE opäť trénuje estimator na X_test.",
+          "explanation": "Len používa masku."
+        },
+        {
+          "id": "o3",
+          "text": "RFE s step=1 a 50→10 stĺpcov vykoná iba jeden fit.",
+          "explanation": "40 eliminačných fitov a finálny fit."
+        },
+        {
+          "id": "o4",
+          "text": "Support má 50 prvkov.",
+          "explanation": "Jedna pozícia na pôvodný stĺpec."
+        },
+        {
+          "id": "o2",
+          "text": "RFE môže byť výpočtovo náročnejšie než ANOVA.",
+          "explanation": "Opakovane fituje model."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "id": "w02-024"
+    },
+    {
+      "type": "code_fill",
+      "topic": "trustworthiness",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň porovnanie troch projekcií na rovnakých pozorovaniach, n_neighbors=10 a výber najvyššieho skóre.",
+      "explanation": "Metrika porovnáva lokálne susedstvá originálu a projekcie, nie štítky.",
+      "code": "projections = {'PCA': X_pca_sample, 't-SNE': X_tsne, 'UMAP': X_umap}\nscores = {}\nfor name, Z in projections.{{b1}}():\n    assert len(Z) == len(X_sample_full)\n    scores[name] = trustworthiness({{b2}}, {{b3}}, {{b4}})\nbest = {{b5}}(scores, key=scores.get)",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o4",
+              "text": "get",
+              "explanation": "Vyžaduje kľúč."
+            },
+            {
+              "id": "o3",
+              "text": "values",
+              "explanation": "Len matice."
+            },
+            {
+              "id": "o1",
+              "text": "items",
+              "explanation": "Dvojice kľúč, hodnota."
+            },
+            {
+              "id": "o2",
+              "text": "keys",
+              "explanation": "Len názvy."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Dvojice kľúč, hodnota."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o3",
+              "text": "X_test",
+              "explanation": "Iné vzorky."
+            },
+            {
+              "id": "o4",
+              "text": "Z",
+              "explanation": "Porovnával by projekciu so sebou."
+            },
+            {
+              "id": "o2",
+              "text": "y_sample",
+              "explanation": "Štítky nie vstupné súradnice."
+            },
+            {
+              "id": "o1",
+              "text": "X_sample_full",
+              "explanation": "Pôvodný plný priestor rovnakých vzoriek."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Pôvodný plný priestor rovnakých vzoriek."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o4",
+              "text": "name",
+              "explanation": "Reťazec."
+            },
+            {
+              "id": "o3",
+              "text": "y_sample",
+              "explanation": "Štítky nie projekcia."
+            },
+            {
+              "id": "o1",
+              "text": "Z",
+              "explanation": "Projekcia, ktorú hodnotíme."
+            },
+            {
+              "id": "o2",
+              "text": "X_sample_full",
+              "explanation": "Porovnával by originál so sebou."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Projekcia, ktorú hodnotíme."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o2",
+              "text": "perplexity=10",
+              "explanation": "TSNE parameter."
+            },
+            {
+              "id": "o3",
+              "text": "k=10",
+              "explanation": "Preklep."
+            },
+            {
+              "id": "o1",
+              "text": "n_neighbors=10",
+              "explanation": "Veľkosť kontrolovaného susedstva."
+            },
+            {
+              "id": "o4",
+              "text": "n_components=10",
+              "explanation": "Neplatný parameter metriky."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Veľkosť kontrolovaného susedstva."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o1",
+              "text": "max",
+              "explanation": "Najvyššia trustworthiness."
+            },
+            {
+              "id": "o2",
+              "text": "min",
+              "explanation": "Najnižšia."
+            },
+            {
+              "id": "o4",
+              "text": "len",
+              "explanation": "Počet metód."
+            },
+            {
+              "id": "o3",
+              "text": "sum",
+              "explanation": "Sčítavanie kľúčov."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Najvyššia trustworthiness."
+        }
+      ],
+      "id": "w02-025"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "embedded",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o feature_importances_ Random Forest.",
+      "explanation": "MDI je modelová dôležitosť založená na poklese nečistoty, nie kauzalita.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Môže zvýhodňovať príznaky s mnohými možnými hodnotami.",
+          "explanation": "Viac kandidátov na delenie."
+        },
+        {
+          "id": "o3",
+          "text": "Stromové modely spravidla nepotrebujú štandardizáciu.",
+          "explanation": "Delenia závisia najmä od poradia hodnôt."
+        },
+        {
+          "id": "o5",
+          "text": "random_state môže ovplyvniť vybrané príznaky.",
+          "explanation": "Les je stochastický."
+        },
+        {
+          "id": "o2",
+          "text": "Hodnoty sú priamo porovnateľné s gain iného boostingu.",
+          "explanation": "Metriky majú odlišnú definíciu."
+        },
+        {
+          "id": "o4",
+          "text": "Záporná dôležitosť dokazuje negatívny vplyv na cieľ.",
+          "explanation": "MDI nie je znamienkový efekt."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "id": "w02-026"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "pca",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ všetky pravdivé tvrdenia o kumulatívnom rozptyle.",
+      "explanation": "Hranica sa číta z prvého bodu na alebo nad 0,95.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Na aspoň 95 % treba minimálne 5 komponentov.",
+          "explanation": "Štvrtý má 91 %, piaty 96 %."
+        },
+        {
+          "id": "o4",
+          "text": "Z grafu vieme určiť presnú ROC AUC klasifikátora.",
+          "explanation": "Rozptyl nie je klasifikačná metrika."
+        },
+        {
+          "id": "o3",
+          "text": "Prvé dva komponenty vysvetľujú 79 %.",
+          "explanation": "Vysvetľujú 64 %."
+        },
+        {
+          "id": "o5",
+          "text": "Kumulatívna krivka nemôže klesať.",
+          "explanation": "Sčítava nezáporné podiely."
+        },
+        {
+          "id": "o2",
+          "text": "Samotný tretí komponent vysvetľuje 15 % celkového rozptylu.",
+          "explanation": "0,79−0,64=0,15."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "line",
+        "xLabel": "Počet komponentov",
+        "yLabel": "Podiel rozptylu",
+        "x": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "series": [
+          {
+            "name": "Kumulatívny rozptyl",
+            "values": [
+              0.4,
+              0.64,
+              0.79,
+              0.91,
+              0.96,
+              1
+            ]
+          },
+          {
+            "name": "Hranica 95 %",
+            "values": [
+              0.95,
+              0.95,
+              0.95,
+              0.95,
+              0.95,
+              0.95
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w02-027"
+    },
+    {
+      "type": "code_multi",
+      "topic": "synthetic",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia o generovaní dát.",
+      "explanation": "Pri vypnutom shuffle ostáva 10 informatívnych príznakov na začiatku.",
+      "code": "X, y = make_classification(n_samples=1500, n_features=500,\n    n_informative=10, n_redundant=0, n_repeated=0,\n    weights=[0.85, 0.15], flip_y=0.02, shuffle=False, random_state=42)",
+      "options": [
+        {
+          "id": "o3",
+          "text": "weights=[0.85,0.15] garantuje presne 225 pozitívnych vzoriek aj pri flip_y=0.02.",
+          "explanation": "Náhodné preoznačenie môže zmeniť počet."
+        },
+        {
+          "id": "o5",
+          "text": "random_state=42 vypína náhodnosť algoritmu.",
+          "explanation": "Seed umožňuje reprodukovať náhodnosť."
+        },
+        {
+          "id": "o4",
+          "text": "490 príznakov je šumových.",
+          "explanation": "Bez redundancie a opakovaní 500−10."
+        },
+        {
+          "id": "o2",
+          "text": "X má 1500 riadkov a 500 stĺpcov.",
+          "explanation": "n_samples a n_features."
+        },
+        {
+          "id": "o1",
+          "text": "Prvých 10 riadkov sú informatívne vzorky.",
+          "explanation": "Informatívnosť sa týka stĺpcov."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "id": "w02-028"
+    },
+    {
+      "type": "true_false",
+      "topic": "feature_selection",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ak vyberiem príznaky pomocou y_train na celej trénovacej množine pred cross_val_score, vo vnútornej CV nemôže vzniknúť leakage.",
+      "explanation": "Validačné foldy v tréningovej množine už ovplyvnili výber; selector musí byť vo vnútri Pipeline.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Validačné foldy v tréningovej množine už ovplyvnili výber; selector musí byť vo vnútri Pipeline."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Validačné foldy v tréningovej množine už ovplyvnili výber; selector musí byť vo vnútri Pipeline."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w02-029"
+    },
+    {
+      "type": "short_answer",
+      "topic": "pca",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Z 36168 trénovacích vzoriek vyberáme stratifikovanú podvzorku 5000. X má 50 príznakov, y je 1D. Urči tvary.",
+      "explanation": "Vzorky a ich štítky musia ostať zosúladené.",
+      "code": "idx = np.arange(len(X_train))\nsample_idx, _ = train_test_split(idx, train_size=5000, stratify=y_train)\nX_full = np.asarray(X_train)[sample_idx]\ny_sample = np.asarray(y_train)[sample_idx]\nZ = TSNE(n_components=2, perplexity=30).fit_transform(X_full)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "sample_idx.shape",
+          "kind": "shape",
+          "expected": [
+            5000
+          ],
+          "explanation": "Päťtisíc pozícií."
+        },
+        {
+          "id": "f2",
+          "label": "X_full.shape",
+          "kind": "shape",
+          "expected": [
+            5000,
+            50
+          ],
+          "explanation": "Podvzorka zachováva príznaky."
+        },
+        {
+          "id": "f3",
+          "label": "y_sample.shape",
+          "kind": "shape",
+          "expected": [
+            5000
+          ],
+          "explanation": "Rovnaké indexy pre y."
+        },
+        {
+          "id": "f4",
+          "label": "Z.shape",
+          "kind": "shape",
+          "expected": [
+            5000,
+            2
+          ],
+          "explanation": "Dvojrozmerná projekcia."
+        }
+      ],
+      "id": "w02-030"
+    },
+    {
+      "type": "theory_single",
+      "topic": "pca",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Aký je maximálny počet nenulových komponentov po centrovaní 12 vzoriek s 40 príznakmi?",
+      "explanation": "Centrovanie obmedzuje rank na min(n−1,p).",
+      "options": [
+        {
+          "id": "o1",
+          "text": "11",
+          "explanation": "min(11,40)=11."
+        },
+        {
+          "id": "o3",
+          "text": "40",
+          "explanation": "Počet príznakov sám nestačí."
+        },
+        {
+          "id": "o2",
+          "text": "12",
+          "explanation": "Maximálny počet vrátených komponentov môže byť 12, ale najviac 11 nenulových."
+        },
+        {
+          "id": "o4",
+          "text": "39",
+          "explanation": "Nesprávne odčítanie."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-031"
+    },
+    {
+      "type": "code_multi",
+      "topic": "encoding",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o tomto kóde.",
+      "explanation": "ColumnTransformer spracuje určené stĺpce; remainder predvolene drop.",
+      "code": "# city: 3 kategorie, gender: 2, age numericky\nct = ColumnTransformer([\n    ('cat', OneHotEncoder(sparse_output=False), ['city', 'gender'])\n])\nZ = ct.fit_transform(X_train)",
+      "options": [
+        {
+          "id": "o4",
+          "text": "StandardScaler sa použije na všetky numerické príznaky.",
+          "explanation": "Nie je v transformeroch."
+        },
+        {
+          "id": "o5",
+          "text": "Počet riadkov ostane rovnaký.",
+          "explanation": "Kódovanie nemení počet vzoriek."
+        },
+        {
+          "id": "o1",
+          "text": "Výstup má 5 stĺpcov.",
+          "explanation": "3 city + 2 gender."
+        },
+        {
+          "id": "o3",
+          "text": "Pri drop=\"first\" by výstup mal 3 stĺpce.",
+          "explanation": "2+1=3."
+        },
+        {
+          "id": "o2",
+          "text": "Ponechá sa aj age.",
+          "explanation": "remainder je drop."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "id": "w02-032"
+    },
+    {
+      "type": "code_fill",
+      "topic": "embedded",
+      "difficulty": "hard",
+      "origin": "discord_inspired",
+      "prompt": "Doplň embedded výber top 10 a zoradenie pre horizontálny graf.",
+      "explanation": "Najväčšie hodnoty sú na konci vzostupne zoradenej série.",
+      "code": "rf = RandomForestClassifier({{b1}}, random_state=42, n_jobs=-1)\nrf.{{b2}}(X_train, y_train)\nimp = pd.Series(rf.{{b3}}, index=X_train.columns)\ntop = imp.sort_values(ascending=True).{{b4}}(10)\ntop.plot(kind={{b5}})",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o1",
+              "text": "n_estimators=200",
+              "explanation": "Počet stromov."
+            },
+            {
+              "id": "o3",
+              "text": "estimators=200",
+              "explanation": "Nesprávny argument."
+            },
+            {
+              "id": "o4",
+              "text": "n_features=200",
+              "explanation": "Neurčuje počet stromov."
+            },
+            {
+              "id": "o2",
+              "text": "n_estimator=200",
+              "explanation": "Preklep."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Počet stromov."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o3",
+              "text": "transform",
+              "explanation": "Nie je transformer."
+            },
+            {
+              "id": "o1",
+              "text": "fit",
+              "explanation": "Natrénuje les."
+            },
+            {
+              "id": "o4",
+              "text": "fit_transform",
+              "explanation": "Neplatné pre RF."
+            },
+            {
+              "id": "o2",
+              "text": "predict",
+              "explanation": "Len predikcia."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Natrénuje les."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o1",
+              "text": "feature_importances_",
+              "explanation": "MDI dôležitosti."
+            },
+            {
+              "id": "o3",
+              "text": "coef_",
+              "explanation": "RF nemá lineárne koeficienty."
+            },
+            {
+              "id": "o2",
+              "text": "feature_importance_",
+              "explanation": "Nesprávny názov."
+            },
+            {
+              "id": "o4",
+              "text": "feature_importances",
+              "explanation": "Chýba podčiarka."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "MDI dôležitosti."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o1",
+              "text": "tail",
+              "explanation": "Posledných desať vzostupne zoradených."
+            },
+            {
+              "id": "o4",
+              "text": "sample",
+              "explanation": "Náhodná podvzorka."
+            },
+            {
+              "id": "o2",
+              "text": "head",
+              "explanation": "Najmenšie dôležitosti."
+            },
+            {
+              "id": "o3",
+              "text": "mean",
+              "explanation": "Vráti priemer."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Posledných desať vzostupne zoradených."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o3",
+              "text": "\"pie\"",
+              "explanation": "Koláčový graf."
+            },
+            {
+              "id": "o1",
+              "text": "\"barh\"",
+              "explanation": "Horizontálny stĺpcový graf."
+            },
+            {
+              "id": "o2",
+              "text": "\"bar\"",
+              "explanation": "Vertikálny graf."
+            },
+            {
+              "id": "o4",
+              "text": "\"line\"",
+              "explanation": "Čiarový graf."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Horizontálny stĺpcový graf."
+        }
+      ],
+      "id": "w02-033"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "feature_selection",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o ANOVA F-teste.",
+      "explanation": "F porovnáva rozdiely medzi triedami s vnútrotriednou variabilitou.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "f_classif môže vybrať redundantné one-hot stĺpce.",
+          "explanation": "Hodnotí samostatne."
+        },
+        {
+          "id": "o5",
+          "text": "F-skóre je vždy v intervale −1 až 1.",
+          "explanation": "To je rozsah korelácie, nie F."
+        },
+        {
+          "id": "o3",
+          "text": "F-test skúša všetky podmnožiny príznakov.",
+          "explanation": "Nie je wrapper."
+        },
+        {
+          "id": "o2",
+          "text": "Vysoké F-skóre nepreukazuje kauzalitu.",
+          "explanation": "Ide o štatistický vzťah."
+        },
+        {
+          "id": "o4",
+          "text": "Nízke poradie nevylučuje užitočnosť v kombinácii s iným príznakom.",
+          "explanation": "Interakcie sa nehodnotia."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w02-034"
+    },
+    {
+      "type": "short_answer",
+      "topic": "synthetic",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Syntetický experiment má 1500 vzoriek, 500 príznakov, prvých 10 informatívnych (shuffle=False, bez redundantných).",
+      "explanation": "Pri shuffle=False sú informatívne indexy 0 až 9.",
+      "code": "Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3)\ncols = [0, 3, 6, 8, 9, 12, 21, 95, 220, 499]\nZ = Xte[:, cols]\nnoise = sum(c >= 10 for c in cols)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "Xtr.shape",
+          "kind": "shape",
+          "expected": [
+            1050,
+            500
+          ],
+          "explanation": "70 % z 1500."
+        },
+        {
+          "id": "f2",
+          "label": "Z.shape",
+          "kind": "shape",
+          "expected": [
+            450,
+            10
+          ],
+          "explanation": "450 testovacích vzoriek a 10 stĺpcov."
+        },
+        {
+          "id": "f3",
+          "label": "noise",
+          "kind": "integer",
+          "expected": 5,
+          "explanation": "12,21,95,220,499 sú šum."
+        },
+        {
+          "id": "f4",
+          "label": "Počet všetkých šumových príznakov",
+          "kind": "integer",
+          "expected": 490,
+          "explanation": "500−10."
+        }
+      ],
+      "id": "w02-035"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "feature_selection",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ NEPRAVDIVÉ závery z porovnania štyroch modelov.",
+      "explanation": "Menší počet príznakov nezaručuje vyššiu presnosť; hodnoty sú ilustračné.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "RFE má vyššie AP ako filter.",
+          "explanation": "0,45>0,39."
+        },
+        {
+          "id": "o3",
+          "text": "RF výber musí byť vždy lepší než RFE.",
+          "explanation": "Graf je iba jeden experiment."
+        },
+        {
+          "id": "o1",
+          "text": "Filter je najlepší podľa AP.",
+          "explanation": "0,39 je najnižšie AP."
+        },
+        {
+          "id": "o2",
+          "text": "Baseline má v tomto porovnaní najvyššie obe metriky.",
+          "explanation": "0,89 a 0,51 sú maximá."
+        },
+        {
+          "id": "o5",
+          "text": "Graf dokazuje štatistickú významnosť rozdielov.",
+          "explanation": "Chýba variabilita/párové porovnanie."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "chart": {
+        "kind": "bar",
+        "xLabel": "Metóda",
+        "yLabel": "Skóre",
+        "x": [
+          "baseline",
+          "Filter",
+          "RFE",
+          "RF"
+        ],
+        "series": [
+          {
+            "name": "ROC AUC",
+            "values": [
+              0.89,
+              0.84,
+              0.86,
+              0.87
+            ]
+          },
+          {
+            "name": "AP",
+            "values": [
+              0.51,
+              0.39,
+              0.45,
+              0.47
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w02-036"
+    },
+    {
+      "type": "code_single",
+      "topic": "embedded",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo vráti tento výrez po zoradení?",
+      "explanation": "argsort dá vzostupné indexy, [-2:] posledné dva.",
+      "code": "imp = np.array([0.1, 0.5, 0.1, 0.3])\nprint(np.argsort(imp)[-2:])",
+      "options": [
+        {
+          "id": "o3",
+          "text": "[0.3, 0.5]",
+          "explanation": "argsort vracia indexy."
+        },
+        {
+          "id": "o4",
+          "text": "[0, 2]",
+          "explanation": "Najmenšie hodnoty."
+        },
+        {
+          "id": "o1",
+          "text": "[3, 1]",
+          "explanation": "Hodnoty 0.3 a 0.5 sú na indexoch 3 a 1."
+        },
+        {
+          "id": "o2",
+          "text": "[1, 3]",
+          "explanation": "To je zostupné poradie."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-037"
+    },
+    {
+      "type": "true_false",
+      "topic": "pca",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Pri 8 trénovacích vzorkách a 50 príznakoch môže PCA so štandardným full solverom vytvoriť 10 komponentov.",
+      "explanation": "Počet komponentov je najviac min(n_samples,n_features)=8; po centrovaní je najviac 7 nenulových smerov.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Počet komponentov je najviac min(n_samples,n_features)=8; po centrovaní je najviac 7 nenulových smerov."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Počet komponentov je najviac min(n_samples,n_features)=8; po centrovaní je najviac 7 nenulových smerov."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w02-038"
+    },
+    {
+      "type": "theory_single",
+      "topic": "feature_selection",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ktorá metóda je wrapper?",
+      "explanation": "RFE opakovane trénuje model a odstraňuje najmenej dôležité príznaky.",
+      "options": [
+        {
+          "id": "o3",
+          "text": "PCA",
+          "explanation": "Redukcia vytvára nové komponenty."
+        },
+        {
+          "id": "o1",
+          "text": "RFE",
+          "explanation": "Výber závisí od trénovaného modelu."
+        },
+        {
+          "id": "o4",
+          "text": "f_classif",
+          "explanation": "Štatistické skóre jednotlivých príznakov."
+        },
+        {
+          "id": "o2",
+          "text": "SelectKBest(f_classif)",
+          "explanation": "Filtračná metóda."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-039"
+    },
+    {
+      "type": "code_multi",
+      "topic": "data_shapes",
+      "difficulty": "hard",
+      "origin": "discord_inspired",
+      "prompt": "Označ pravdivé tvrdenia.",
+      "explanation": "Počítaj zmeny riadkov a stĺpcov oddelene.",
+      "code": "# df: 820 riadkov, 10 stlpcov, 5 nadbytocnych duplicit\n# target a id su sucastou 10 stlpcov\ndf = df.drop_duplicates()\ny = df['target']\nX = df.drop(columns=['target','id'])\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3)",
+      "options": [
+        {
+          "id": "o4",
+          "text": "X_test má 245 riadkov.",
+          "explanation": "Zaokrúhlenie nahor."
+        },
+        {
+          "id": "o5",
+          "text": "y_test má tvar (245,1).",
+          "explanation": "Jednoduché zátvorky dávajú 1D."
+        },
+        {
+          "id": "o1",
+          "text": "Po drop_duplicates zostane 815 riadkov.",
+          "explanation": "820−5."
+        },
+        {
+          "id": "o3",
+          "text": "X_test má 244 riadkov.",
+          "explanation": "ceil(815×0,3)=245."
+        },
+        {
+          "id": "o2",
+          "text": "X má pred splitom 8 stĺpcov.",
+          "explanation": "10−2."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w02-040"
+    },
+    {
+      "type": "code_fill",
+      "topic": "silhouette",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň spoločnú stratifikovanú podvzorku a geometrické hodnotenie PCA projekcie.",
+      "explanation": "Predpokladáme viac než 5000 vzoriek a dostatok prípadov oboch tried.",
+      "code": "all_idx = np.arange(len(X_pca))\nidx, _ = train_test_split(all_idx, {{b1}}, {{b2}}, random_state=42)\nA = X_pca[{{b3}}]\ny_sub = y_array[{{b4}}]\ns = silhouette_score({{b5}}, y_sub)",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o4",
+              "text": "size=5000",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o1",
+              "text": "train_size=5000",
+              "explanation": "Vyberie 5000 indexov do prvej množiny."
+            },
+            {
+              "id": "o2",
+              "text": "test_size=5000",
+              "explanation": "Prvá množina nie je požadovaných 5000."
+            },
+            {
+              "id": "o3",
+              "text": "n_samples=5000",
+              "explanation": "Neplatné."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Vyberie 5000 indexov do prvej množiny."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o1",
+              "text": "stratify=y_array",
+              "explanation": "Zachová približný pomer tried."
+            },
+            {
+              "id": "o3",
+              "text": "stratified=True",
+              "explanation": "Neplatný argument."
+            },
+            {
+              "id": "o4",
+              "text": "stratify=X_pca",
+              "explanation": "Stratifikácia podľa štítkov, nie súradníc."
+            },
+            {
+              "id": "o2",
+              "text": "groups=y_array",
+              "explanation": "Neplatný argument."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Zachová približný pomer tried."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o3",
+              "text": "all_idx",
+              "explanation": "Všetky vzorky."
+            },
+            {
+              "id": "o4",
+              "text": "0",
+              "explanation": "Len jeden riadok."
+            },
+            {
+              "id": "o1",
+              "text": "idx",
+              "explanation": "Spoločná podvzorka."
+            },
+            {
+              "id": "o2",
+              "text": "y_sub",
+              "explanation": "Ešte nedefinované a nesprávne."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Spoločná podvzorka."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o4",
+              "text": "A",
+              "explanation": "Súradnice nie indexy."
+            },
+            {
+              "id": "o3",
+              "text": "0",
+              "explanation": "Jeden štítok."
+            },
+            {
+              "id": "o1",
+              "text": "idx",
+              "explanation": "Rovnaké indexy ako A."
+            },
+            {
+              "id": "o2",
+              "text": "all_idx",
+              "explanation": "Všetky štítky."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Rovnaké indexy ako A."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o1",
+              "text": "A",
+              "explanation": "PCA súradnice podvzorky."
+            },
+            {
+              "id": "o3",
+              "text": "y_array",
+              "explanation": "Nie súradnice."
+            },
+            {
+              "id": "o4",
+              "text": "idx",
+              "explanation": "Nie geometrická reprezentácia."
+            },
+            {
+              "id": "o2",
+              "text": "X_pca",
+              "explanation": "Nesprávny počet."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "PCA súradnice podvzorky."
+        }
+      ],
+      "id": "w02-041"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "supplementary",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o stabilite nelineárnych projekcií.",
+      "explanation": "Treba porovnávať opakovania, nie interpretovať jeden obrázok ako dôkaz.",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Rozdielna rotácia vždy znamená zlyhanie metódy.",
+          "explanation": "Rotácia môže zachovať vzdialenosti."
+        },
+        {
+          "id": "o4",
+          "text": "Zmena škálovania môže ovplyvniť vzdialenosti a projekciu.",
+          "explanation": "Metriky závisia od mierok."
+        },
+        {
+          "id": "o5",
+          "text": "Pre každú metódu je univerzálne optimálny seed 42.",
+          "explanation": "Je len reprodukovateľné nastavenie."
+        },
+        {
+          "id": "o1",
+          "text": "Rôzne seedy môžu viesť k otočeniu alebo inému usporiadaniu projekcie.",
+          "explanation": "Stochastický algoritmus."
+        },
+        {
+          "id": "o2",
+          "text": "Stabilné lokálne vzťahy naprieč behmi sú užitočná evidencia.",
+          "explanation": "Nie však absolútny dôkaz."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w02-042"
+    },
+    {
+      "type": "short_answer",
+      "topic": "encoding",
+      "difficulty": "hard",
+      "origin": "discord_inspired",
+      "prompt": "Dataset má 316 riadkov a 7 stĺpcov vrátane target, id. Po odobratí target a id ostanú 3 numerické a 2 kategorické príznaky (3 a 4 kategórie v tréningu). Urči tvary.",
+      "explanation": "Kódovanie sa učí na train; test má rovnaké stĺpce.",
+      "code": "y = df['target']\nX = df.drop(columns=['target', 'id'])\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25)\nprep = ColumnTransformer([('cat', OneHotEncoder(drop='first', handle_unknown='ignore'), ['city','job'])], remainder='passthrough')\nA = prep.fit_transform(X_tr)\nB = prep.transform(X_te)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "X.shape",
+          "kind": "shape",
+          "expected": [
+            316,
+            5
+          ],
+          "explanation": "7−2=5."
+        },
+        {
+          "id": "f2",
+          "label": "A.shape",
+          "kind": "shape",
+          "expected": [
+            237,
+            8
+          ],
+          "explanation": "237 riadkov, 3+2+3=8 stĺpcov."
+        },
+        {
+          "id": "f3",
+          "label": "B.shape",
+          "kind": "shape",
+          "expected": [
+            79,
+            8
+          ],
+          "explanation": "316×0,25=79."
+        },
+        {
+          "id": "f4",
+          "label": "y_te.shape",
+          "kind": "shape",
+          "expected": [
+            79
+          ],
+          "explanation": "Series má jeden rozmer."
+        }
+      ],
+      "id": "w02-043"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "trustworthiness",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia o porovnaní projekcií pri n_neighbors=10.",
+      "explanation": "Trustworthiness a silhouette nehovoria to isté.",
+      "options": [
+        {
+          "id": "o2",
+          "text": "UMAP má najvyšší silhouette.",
+          "explanation": "0,20 je maximum."
+        },
+        {
+          "id": "o4",
+          "text": "t-SNE má v tomto porovnaní najvyššiu trustworthiness.",
+          "explanation": "0,96."
+        },
+        {
+          "id": "o1",
+          "text": "UMAP má najvyššiu trustworthiness.",
+          "explanation": "t-SNE má 0,96."
+        },
+        {
+          "id": "o3",
+          "text": "Silhouette 0,20 dokazuje ROC AUC 0,20.",
+          "explanation": "Metriky merajú odlišné veci."
+        },
+        {
+          "id": "o5",
+          "text": "Najvyššia trustworthiness garantuje najlepšiu globálnu geometriu.",
+          "explanation": "Meria lokálnych falošných susedov."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "chart": {
+        "kind": "bar",
+        "xLabel": "Projekcia",
+        "yLabel": "Skóre",
+        "x": [
+          "PCA",
+          "t-SNE",
+          "UMAP"
+        ],
+        "series": [
+          {
+            "name": "Trustworthiness",
+            "values": [
+              0.82,
+              0.96,
+              0.93
+            ]
+          },
+          {
+            "name": "Silhouette",
+            "values": [
+              0.09,
+              0.12,
+              0.2
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w02-044"
+    },
+    {
+      "type": "true_false",
+      "topic": "encoding",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Po one-hot kódovaní s drop=None sú stĺpce housing_no a housing_yes pri výlučne dvoch známych kategóriách navzájom redundantné.",
+      "explanation": "Pri dvoch kategóriách a bez chýbajúcich či neznámych hodnôt je jeden stĺpec doplnkom druhého.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Pri dvoch kategóriách a bez chýbajúcich či neznámych hodnôt je jeden stĺpec doplnkom druhého."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Pri dvoch kategóriách a bez chýbajúcich či neznámych hodnôt je jeden stĺpec doplnkom druhého."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-045"
+    },
+    {
+      "type": "code_single",
+      "topic": "pca",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo vypíše kód?",
+      "explanation": "argmax na booleovskom poli vráti index prvého True, pokiaľ True existuje.",
+      "code": "v = np.array([0.4, 0.3, 0.2, 0.1])\ncum = np.cumsum(v)\nprint(np.argmax(cum >= 0.95) + 1)",
+      "options": [
+        {
+          "id": "o3",
+          "text": "0.95",
+          "explanation": "Výstup je počet komponentov."
+        },
+        {
+          "id": "o4",
+          "text": "2",
+          "explanation": "Dva komponenty nestačia."
+        },
+        {
+          "id": "o2",
+          "text": "3",
+          "explanation": "Index bez posunu."
+        },
+        {
+          "id": "o1",
+          "text": "4",
+          "explanation": "Kumulatívne [0.4,0.7,0.9,1.0], prvé >=0.95 je na indexe 3."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-046"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "nonlinear_reduction",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia o využití redukcie pred klasifikáciou.",
+      "explanation": "PCA a UMAP umožňujú transformovať test bez refitu, sklearn TSNE bežne nie.",
+      "options": [
+        {
+          "id": "o5",
+          "text": "Vizuálne oddelené zhluky dokazujú, že klasifikátor musí mať AUC=1.",
+          "explanation": "Geometria nie je záruka predikcie."
+        },
+        {
+          "id": "o4",
+          "text": "UMAP je možné používať na nové vzorky cez transform.",
+          "explanation": "Má túto metódu."
+        },
+        {
+          "id": "o3",
+          "text": "Pre korektné testovanie treba fit_transform na teste samostatne.",
+          "explanation": "Test transformujeme už naučeným objektom."
+        },
+        {
+          "id": "o1",
+          "text": "Všetky tri metódy majú v scikit-learn totožný transform API.",
+          "explanation": "TSNE nepodporuje bežný transform a UMAP je externá knižnica."
+        },
+        {
+          "id": "o2",
+          "text": "PCA sa má fitovať v train časti každého CV foldu.",
+          "explanation": "Prevencia úniku."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "id": "w02-047"
+    },
+    {
+      "type": "code_fill",
+      "topic": "tsne",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň t-SNE projekciu rovnakej podvzorky ako pri PCA.",
+      "explanation": "Porovnanie má používať rovnaké pozorovania a plný predspracovaný priestor.",
+      "code": "X_sample_full = np.asarray(X_train)[{{b1}}]\ntsne = TSNE({{b2}}, {{b3}}, init='pca', {{b4}}, random_state=42)\nZ = tsne.{{b5}}(X_sample_full)",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o1",
+              "text": "sample_idx",
+              "explanation": "Rovnaké pozorovania."
+            },
+            {
+              "id": "o3",
+              "text": "X_pca_sample",
+              "explanation": "Súradnice nie indexy."
+            },
+            {
+              "id": "o4",
+              "text": "X_test",
+              "explanation": "Iná množina."
+            },
+            {
+              "id": "o2",
+              "text": "y_sample",
+              "explanation": "Triedy nie pozičné indexy."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Rovnaké pozorovania."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o2",
+              "text": "n_features=2",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o4",
+              "text": "n_clusters=2",
+              "explanation": "Nejde o clustering."
+            },
+            {
+              "id": "o3",
+              "text": "k=2",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o1",
+              "text": "n_components=2",
+              "explanation": "Dvojrozmerná projekcia."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Dvojrozmerná projekcia."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o3",
+              "text": "min_dist=0.1",
+              "explanation": "UMAP parameter."
+            },
+            {
+              "id": "o4",
+              "text": "perplexities=30",
+              "explanation": "Preklep."
+            },
+            {
+              "id": "o1",
+              "text": "perplexity=30",
+              "explanation": "Mierka susedstva."
+            },
+            {
+              "id": "o2",
+              "text": "n_neighbors=30",
+              "explanation": "UMAP parameter."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Mierka susedstva."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o2",
+              "text": "learning_rate=\"pca\"",
+              "explanation": "Neplatná hodnota."
+            },
+            {
+              "id": "o4",
+              "text": "alpha=\"auto\"",
+              "explanation": "Neplatný argument."
+            },
+            {
+              "id": "o3",
+              "text": "lr=\"auto\"",
+              "explanation": "Nesprávny názov."
+            },
+            {
+              "id": "o1",
+              "text": "learning_rate=\"auto\"",
+              "explanation": "Automatická rýchlosť učenia."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Automatická rýchlosť učenia."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o4",
+              "text": "fit",
+              "explanation": "Vráti objekt."
+            },
+            {
+              "id": "o2",
+              "text": "transform",
+              "explanation": "TSNE ju nepodporuje."
+            },
+            {
+              "id": "o3",
+              "text": "predict",
+              "explanation": "Nejde o prediktor."
+            },
+            {
+              "id": "o1",
+              "text": "fit_transform",
+              "explanation": "Vytvorí projekciu."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Vytvorí projekciu."
+        }
+      ],
+      "id": "w02-048"
+    },
+    {
+      "type": "code_multi",
+      "topic": "embedded",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia.",
+      "explanation": "threshold=-inf necháva max_features ako jediný limit pri konečných dôležitostiach.",
+      "code": "rf = RandomForestClassifier(n_estimators=300).fit(X_train, y_train)\ns = SelectFromModel(rf, prefit=True, max_features=10, threshold=-np.inf)\ncols = s.get_support(indices=True)",
+      "options": [
+        {
+          "id": "o4",
+          "text": "get_support(indices=True) vráti indexy.",
+          "explanation": "Nie samotné dáta."
+        },
+        {
+          "id": "o3",
+          "text": "threshold=-np.inf vyberie iba záporné dôležitosti.",
+          "explanation": "Naopak všetky konečné hodnoty prejdú prahom."
+        },
+        {
+          "id": "o5",
+          "text": "prefit=True znamená, že RF bude automaticky trénovaný na teste.",
+          "explanation": "Nie, používa natrénovaný estimator."
+        },
+        {
+          "id": "o1",
+          "text": "Model musí byť už fitovaný.",
+          "explanation": "prefit=True."
+        },
+        {
+          "id": "o2",
+          "text": "Vyberie sa 10 príznakov, ak existuje aspoň 10 s konečnou dôležitosťou.",
+          "explanation": "Max_features je jediný aktívny limit."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w02-049"
+    },
+    {
+      "type": "theory_single",
+      "topic": "encoding",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo znamená verbose_feature_names_out=False v ColumnTransformer?",
+      "explanation": "Potláča prefix názvu transformera; výsledné názvy musia byť unikátne.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Nastaví sparse výstup.",
+          "explanation": "Nesúvisí s hustotou."
+        },
+        {
+          "id": "o1",
+          "text": "Výstupné názvy nemajú prefix transformera.",
+          "explanation": "Napr. city_A namiesto cat__city_A."
+        },
+        {
+          "id": "o3",
+          "text": "Vypne OneHotEncoder.",
+          "explanation": "Transformácia stále prebieha."
+        },
+        {
+          "id": "o2",
+          "text": "Vypne výstupné stĺpce.",
+          "explanation": "Počet stĺpcov nemení."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-050"
+    },
+    {
+      "type": "true_false",
+      "topic": "embedded",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Random Forest musí mať všetky numerické príznaky štandardizované, aby feature_importances_ existovalo.",
+      "explanation": "Stromové delenia štandardizáciu spravidla nepotrebujú.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Stromové delenia štandardizáciu spravidla nepotrebujú."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Stromové delenia štandardizáciu spravidla nepotrebujú."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w02-051"
+    },
+    {
+      "type": "short_answer",
+      "topic": "encoding",
+      "difficulty": "hard",
+      "origin": "discord_inspired",
+      "prompt": "Predspracovanie po odstránení duplicít: 1000 riadkov, 9 stĺpcov vrátane target a id, 11 nadbytočných duplicít; po ich odstránení 9 riadkov s chýbajúcim income. Zvyšných 7 príznakov: 4 numerické, 3 kategórie s 2, 4 a 5 hodnotami v tréningu.",
+      "explanation": "Predpokladáme encoder bez zlučovania kategórií a že numerické stĺpce sú ponechané.",
+      "code": "df = df.drop_duplicates().dropna(subset=['income'])\ny = df[['target']]\nX = df.drop(columns=['target','id'])\nXtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25)\nZ = prep.fit_transform(Xtr)\nT = prep.transform(Xte)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "df.shape",
+          "kind": "shape",
+          "expected": [
+            980,
+            9
+          ],
+          "explanation": "1000−11−9=980."
+        },
+        {
+          "id": "f2",
+          "label": "Z.shape pri drop=None a zachovaní numerických stĺpcov",
+          "kind": "shape",
+          "expected": [
+            735,
+            15
+          ],
+          "explanation": "4+2+4+5=15."
+        },
+        {
+          "id": "f3",
+          "label": "T.shape pri rovnakom encoderi",
+          "kind": "shape",
+          "expected": [
+            245,
+            15
+          ],
+          "explanation": "980×0,25=245."
+        },
+        {
+          "id": "f4",
+          "label": "yte.shape",
+          "kind": "shape",
+          "expected": [
+            245,
+            1
+          ],
+          "explanation": "Dvojité zátvorky dávajú DataFrame."
+        }
+      ],
+      "id": "w02-052"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "feature_selection",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ pravdivé tvrdenia z porovnania času a ROC AUC. Čas a skóre sú zobrazené oddelene ako dve série normalizované na referenčný model.",
+      "explanation": "Čas selekcie a čas trénovania finálneho klasifikátora nie sú to isté.",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Najvyššiu relatívnu AUC má referenčný model.",
+          "explanation": "1 je maximum."
+        },
+        {
+          "id": "o3",
+          "text": "Graf zahŕňa celý čas RFE vrátane výberu.",
+          "explanation": "Meria čas samotného finálneho klasifikátora."
+        },
+        {
+          "id": "o4",
+          "text": "RF má najvyšší relatívny čas fitu.",
+          "explanation": "0,28 je minimum."
+        },
+        {
+          "id": "o1",
+          "text": "Všetky tri redukované modely majú nižší zobrazený čas fitu klasifikátora.",
+          "explanation": "Každá hodnota je pod 1."
+        },
+        {
+          "id": "o5",
+          "text": "Z hodnoty 0,95 nevieme určiť absolútnu ROC AUC bez referencie.",
+          "explanation": "Ide o pomer k baseline."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "bar",
+        "xLabel": "Metóda",
+        "yLabel": "Pomer k baseline",
+        "x": [
+          "All",
+          "Filter",
+          "RFE",
+          "RF"
+        ],
+        "series": [
+          {
+            "name": "Relatívny čas fitu klasifikátora",
+            "values": [
+              1,
+              0.3,
+              0.32,
+              0.28
+            ]
+          },
+          {
+            "name": "Relatívna ROC AUC",
+            "values": [
+              1,
+              0.95,
+              0.97,
+              0.98
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w02-053"
+    },
+    {
+      "type": "code_single",
+      "topic": "encoding",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo vráti tento kód?",
+      "explanation": "isna.sum.sum počíta chýbajúce bunky, nie riadky.",
+      "code": "df = pd.DataFrame({'a':[np.nan,np.nan], 'b':[1,np.nan]})\nprint(df.isna().sum().sum())",
+      "options": [
+        {
+          "id": "o3",
+          "text": "4",
+          "explanation": "Celkový počet buniek."
+        },
+        {
+          "id": "o1",
+          "text": "3",
+          "explanation": "V a dve a v b jedna."
+        },
+        {
+          "id": "o2",
+          "text": "2",
+          "explanation": "Počet riadkov s aspoň jedným NaN."
+        },
+        {
+          "id": "o4",
+          "text": "1",
+          "explanation": "Počet kompletných riadkov nie je 1."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-054"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "metrics",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia pri nevyváženom Bank Marketing.",
+      "explanation": "AUC hodnotí poradie, AP sa zameriava na precision-recall.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "AP je vhodný doplnok ROC AUC pri zriedkavej pozitívnej triede.",
+          "explanation": "Zohľadňuje precision a recall."
+        },
+        {
+          "id": "o3",
+          "text": "Pre ROC AUC a AP sa bežne používajú skóre pozitívnej triedy.",
+          "explanation": "Zachová sa informácia o poradí."
+        },
+        {
+          "id": "o5",
+          "text": "Výber podľa testového AP môže optimisticky skresliť finálne skóre.",
+          "explanation": "Test ovplyvní výber."
+        },
+        {
+          "id": "o4",
+          "text": "AP je presne to isté ako ROC AUC.",
+          "explanation": "Iné krivky a agregácia."
+        },
+        {
+          "id": "o2",
+          "text": "Accuracy sama spoľahlivo meria kvalitu minoritnej triedy.",
+          "explanation": "Majorita môže dominovať."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "id": "w02-055"
+    },
+    {
+      "type": "code_fill",
+      "topic": "pca",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň PCA s 10 komponentmi a korektný train/test postup, potom kumulatívny rozptyl plnej PCA.",
+      "explanation": "Pri fitovaní PCA nesmú testovacie dáta ovplyvniť bázu.",
+      "code": "pca = PCA({{b1}})\nA = pca.{{b2}}(X_train)\nB = pca.{{b3}}(X_test)\nfull = PCA().fit(X_train)\ncum = np.{{b4}}(full.{{b5}})\nk = np.searchsorted(cum, 0.95) + 1",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o2",
+              "text": "k=10",
+              "explanation": "Parameter SelectKBest."
+            },
+            {
+              "id": "o4",
+              "text": "components=10",
+              "explanation": "Preklep."
+            },
+            {
+              "id": "o1",
+              "text": "n_components=10",
+              "explanation": "Počet komponentov."
+            },
+            {
+              "id": "o3",
+              "text": "n_features=10",
+              "explanation": "Nie je argument PCA."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Počet komponentov."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o2",
+              "text": "transform",
+              "explanation": "Ešte nefitované."
+            },
+            {
+              "id": "o1",
+              "text": "fit_transform",
+              "explanation": "Učí a transformuje tréning."
+            },
+            {
+              "id": "o4",
+              "text": "predict",
+              "explanation": "PCA nepredikuje triedy."
+            },
+            {
+              "id": "o3",
+              "text": "fit",
+              "explanation": "Vráti objekt."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Učí a transformuje tréning."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o3",
+              "text": "fit",
+              "explanation": "Preučenie na teste."
+            },
+            {
+              "id": "o1",
+              "text": "transform",
+              "explanation": "Rovnaká báza pre test."
+            },
+            {
+              "id": "o2",
+              "text": "fit_transform",
+              "explanation": "Naučí inú bázu."
+            },
+            {
+              "id": "o4",
+              "text": "inverse_transform",
+              "explanation": "Opačný smer transformácie."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Rovnaká báza pre test."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o4",
+              "text": "mean",
+              "explanation": "Priemer."
+            },
+            {
+              "id": "o2",
+              "text": "sum",
+              "explanation": "Len jeden súčet."
+            },
+            {
+              "id": "o3",
+              "text": "argmax",
+              "explanation": "Index maxima."
+            },
+            {
+              "id": "o1",
+              "text": "cumsum",
+              "explanation": "Kumulatívne podiely."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Kumulatívne podiely."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o1",
+              "text": "explained_variance_ratio_",
+              "explanation": "Podiely rozptylu."
+            },
+            {
+              "id": "o4",
+              "text": "explained_variance_ratio",
+              "explanation": "Chýba podčiarka."
+            },
+            {
+              "id": "o2",
+              "text": "explained_variance_",
+              "explanation": "Nie sú normalizované podiely."
+            },
+            {
+              "id": "o3",
+              "text": "components_",
+              "explanation": "Matica smerov."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Podiely rozptylu."
+        }
+      ],
+      "id": "w02-056"
+    },
+    {
+      "type": "code_single",
+      "topic": "pca",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Aký počet komponentov vráti tento kód?",
+      "explanation": "searchsorted v zoradenom kumulatívnom poli vráti prvý index >= prahu.",
+      "code": "cum = np.array([0.5, 0.8, 0.95, 1.0])\nprint(np.searchsorted(cum, 0.95) + 1)",
+      "options": [
+        {
+          "id": "o4",
+          "text": "0.95",
+          "explanation": "Výsledok je počet."
+        },
+        {
+          "id": "o3",
+          "text": "4",
+          "explanation": "Štvrtý komponent už netreba."
+        },
+        {
+          "id": "o1",
+          "text": "3",
+          "explanation": "0.95 je na indexe 2."
+        },
+        {
+          "id": "o2",
+          "text": "2",
+          "explanation": "Index bez +1."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-057"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "nonlinear_reduction",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o t-SNE a UMAP.",
+      "explanation": "Obe metódy sú nelineárne; grafy sú citlivé na hyperparametre.",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Veľkosť a odstup zhlukov môžu byť zavádzajúce.",
+          "explanation": "Geometria projekcie nemusí kopírovať originál."
+        },
+        {
+          "id": "o5",
+          "text": "Náhodný seed nemôže zmeniť výslednú projekciu.",
+          "explanation": "Stochastická optimalizácia môže viesť k rozdielom."
+        },
+        {
+          "id": "o1",
+          "text": "t-SNE sa zameriava hlavne na lokálne vzťahy.",
+          "explanation": "Nie na verné globálne vzdialenosti."
+        },
+        {
+          "id": "o2",
+          "text": "UMAP je lineárny výber príznakov.",
+          "explanation": "Je nelineárna projekcia."
+        },
+        {
+          "id": "o4",
+          "text": "t-SNE v scikit-learn nemá bežnú transform metódu pre nové vzorky.",
+          "explanation": "Je určená najmä na vizualizáciu."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w02-058"
+    },
+    {
+      "type": "short_answer",
+      "topic": "silhouette",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Pre jednu vzorku je priemerná vzdialenosť k vlastnej triede a=2 a k najbližšej inej triede b=5. Pre druhú a=4,b=2. Použi s=(b−a)/max(a,b).",
+      "explanation": "Kladná hodnota znamená bližšiu vlastnú skupinu, záporná skôr inú skupinu.",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "s prvej vzorky",
+          "kind": "number",
+          "expected": 0.6,
+          "explanation": "(5−2)/5=0,6.",
+          "tolerance": 1e-06
+        },
+        {
+          "id": "f2",
+          "label": "s druhej vzorky",
+          "kind": "number",
+          "expected": -0.5,
+          "explanation": "(2−4)/4=−0,5.",
+          "tolerance": 1e-06
+        },
+        {
+          "id": "f3",
+          "label": "Priemer oboch uvedených s",
+          "kind": "number",
+          "expected": 0.05,
+          "explanation": "(0,6−0,5)/2=0,05.",
+          "tolerance": 1e-06
+        }
+      ],
+      "id": "w02-059"
+    },
+    {
+      "type": "true_false",
+      "topic": "pca",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "PCA pri fitovaní používa y na maximalizáciu rozdielu medzi triedami.",
+      "explanation": "PCA je neukotvená v cieľových triedach: maximalizuje rozptyl vstupov bez y.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "PCA je neukotvená v cieľových triedach: maximalizuje rozptyl vstupov bez y."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "PCA je neukotvená v cieľových triedach: maximalizuje rozptyl vstupov bez y."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w02-060"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "supplementary",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ pravdivé tvrdenia o opakovaných behoch t-SNE.",
+      "explanation": "Stabilita jednej metriky nie je totožnosť projekcií.",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Rovnaké skóre znamená totožné súradnice všetkých bodov.",
+          "explanation": "Skóre je súhrnná metrika."
+        },
+        {
+          "id": "o1",
+          "text": "Rozsah nameraných hodnôt je 0,03.",
+          "explanation": "0,92−0,89."
+        },
+        {
+          "id": "o4",
+          "text": "Graf dokazuje, že seed 2 je univerzálne najlepší.",
+          "explanation": "Nie."
+        },
+        {
+          "id": "o5",
+          "text": "Výsledok ukazuje citlivosť na seed v tomto príklade.",
+          "explanation": "Hodnoty sa líšia."
+        },
+        {
+          "id": "o2",
+          "text": "Seed 2 a 4 dosahujú rovnaké zobrazené skóre.",
+          "explanation": "Oba 0,92."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "line",
+        "xLabel": "Beh",
+        "yLabel": "Trustworthiness",
+        "x": [
+          "seed 1",
+          "seed 2",
+          "seed 3",
+          "seed 4"
+        ],
+        "series": [
+          {
+            "name": "Trustworthiness",
+            "values": [
+              0.91,
+              0.92,
+              0.89,
+              0.92
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w02-061"
+    },
+    {
+      "type": "code_single",
+      "topic": "trustworthiness",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo vráti tento kód?",
+      "explanation": "max slovníka s key=dict.get vyberá kľúč podľa hodnoty.",
+      "code": "scores = {'PCA': 0.80, 't-SNE': 0.97, 'UMAP': 0.93}\nprint(max(scores, key=scores.get))",
+      "options": [
+        {
+          "id": "o2",
+          "text": "0.97",
+          "explanation": "max vracia kľúč."
+        },
+        {
+          "id": "o4",
+          "text": "UMAP",
+          "explanation": "Je druhé."
+        },
+        {
+          "id": "o3",
+          "text": "PCA",
+          "explanation": "Má najnižšie skóre."
+        },
+        {
+          "id": "o1",
+          "text": "t-SNE",
+          "explanation": "Najvyššia hodnota 0,97."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-062"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "silhouette",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o silhouette_score.",
+      "explanation": "Hodnotí geometrickú kompaktnosť a separáciu skupín v danom priestore.",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Skóre potrebuje pravdepodobnosti klasifikátora.",
+          "explanation": "Používa vzdialenosti a skupinové štítky."
+        },
+        {
+          "id": "o1",
+          "text": "Hodnota blízko 1 znamená dobré geometrické oddelenie.",
+          "explanation": "Body sú bližšie vlastnej skupine."
+        },
+        {
+          "id": "o2",
+          "text": "Nízke skóre v 2D nevylučuje prediktívny signál v pôvodnom priestore.",
+          "explanation": "Redukcia môže stratiť informáciu."
+        },
+        {
+          "id": "o4",
+          "text": "Záporné hodnoty sú možné.",
+          "explanation": "Body môžu byť bližšie inej skupine."
+        },
+        {
+          "id": "o5",
+          "text": "Silhouette je vždy medzi 0 a 1.",
+          "explanation": "Rozsah je −1 až 1."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w02-063"
+    },
+    {
+      "type": "code_fill",
+      "topic": "rfe",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň RFE s logistickou regresiou, výber 10 názvov a prienik s filter metódou.",
+      "explanation": "RFE je wrapper, porovnanie množín ignoruje poradie.",
+      "code": "rfe = RFE({{b1}}, {{b2}})\nrfe.{{b3}}(X_train, y_train)\ncols = X_train.columns[{{b4}}]\ncommon = set(cols) {{b5}} set(top_features_filter)",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o4",
+              "text": "StandardScaler()",
+              "explanation": "Nemá dôležitosti."
+            },
+            {
+              "id": "o1",
+              "text": "LogisticRegression(max_iter=1000)",
+              "explanation": "Základný estimator."
+            },
+            {
+              "id": "o3",
+              "text": "f_classif",
+              "explanation": "Nie je model s coef_."
+            },
+            {
+              "id": "o2",
+              "text": "LogisticRegression",
+              "explanation": "Chýba inštancia."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Základný estimator."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o4",
+              "text": "n_components=10",
+              "explanation": "Parameter PCA."
+            },
+            {
+              "id": "o2",
+              "text": "n_features=10",
+              "explanation": "Nesprávny názov."
+            },
+            {
+              "id": "o1",
+              "text": "n_features_to_select=10",
+              "explanation": "Cieľový počet."
+            },
+            {
+              "id": "o3",
+              "text": "k=10",
+              "explanation": "Parameter SelectKBest."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Cieľový počet."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o4",
+              "text": "score",
+              "explanation": "Netrenuje."
+            },
+            {
+              "id": "o3",
+              "text": "predict",
+              "explanation": "Nevykonáva výber."
+            },
+            {
+              "id": "o1",
+              "text": "fit",
+              "explanation": "Učí sa z X a y."
+            },
+            {
+              "id": "o2",
+              "text": "transform",
+              "explanation": "Nenatrénované RFE."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Učí sa z X a y."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o2",
+              "text": "rfe.ranking_",
+              "explanation": "Poradia nie maska."
+            },
+            {
+              "id": "o1",
+              "text": "rfe.support_",
+              "explanation": "Booleovská maska."
+            },
+            {
+              "id": "o3",
+              "text": "rfe.support",
+              "explanation": "Chýba podčiarka."
+            },
+            {
+              "id": "o4",
+              "text": "rfe.get_support",
+              "explanation": "Chýba volanie."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Booleovská maska."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o1",
+              "text": "&",
+              "explanation": "Prienik."
+            },
+            {
+              "id": "o4",
+              "text": "+",
+              "explanation": "Množiny nepodporujú sčítanie."
+            },
+            {
+              "id": "o3",
+              "text": "-",
+              "explanation": "Rozdiel."
+            },
+            {
+              "id": "o2",
+              "text": "^",
+              "explanation": "Symetrický rozdiel."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Prienik."
+        }
+      ],
+      "id": "w02-064"
+    },
+    {
+      "type": "code_multi",
+      "topic": "pca",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia.",
+      "explanation": "Samostatné fitovanie testu vytvára inú bázu a narúša porovnateľnosť.",
+      "code": "pca = PCA(n_components=2)\nA = pca.fit_transform(X_train)\nB = pca.fit_transform(X_test)",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Po druhom fit_transform objekt obsahuje stále parametre z tréningu.",
+          "explanation": "Boli prepísané."
+        },
+        {
+          "id": "o4",
+          "text": "B má dva stĺpce.",
+          "explanation": "Za predpokladu dostatku vzoriek."
+        },
+        {
+          "id": "o2",
+          "text": "A má dva stĺpce.",
+          "explanation": "n_components=2."
+        },
+        {
+          "id": "o1",
+          "text": "B používa zaručene rovnaké komponenty ako A.",
+          "explanation": "PCA sa fituje dvakrát."
+        },
+        {
+          "id": "o5",
+          "text": "Tento postup je korektný pre nezávislé testovanie klasifikátora trénovaného na A.",
+          "explanation": "Test treba transformovať tou istou bázou."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "id": "w02-065"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "encoding",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o predspracovaní Bank Marketing.",
+      "explanation": "Kódovanie a škálovanie sa fitujú na tréningu; duration v čase predikcie nepoznáme.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "duration treba odstrániť pri predikcii pred hovorom.",
+          "explanation": "Dĺžku ukončeného hovoru vtedy nepoznáme."
+        },
+        {
+          "id": "o4",
+          "text": "Pri fitovaní encoderu na celom datasete vzniká metodologický únik.",
+          "explanation": "Test môže ovplyvniť naučené kategórie."
+        },
+        {
+          "id": "o5",
+          "text": "Pozitívna trieda tvorí približne polovicu Bank Marketing.",
+          "explanation": "V datasete je asi 11,7 % pozitívnych."
+        },
+        {
+          "id": "o2",
+          "text": "OneHotEncoder môže vytvoriť viac stĺpcov než mal pôvodný vstup.",
+          "explanation": "Každá kategória môže mať vlastný stĺpec."
+        },
+        {
+          "id": "o3",
+          "text": "StandardScaler odstráni kategorické stĺpce automaticky.",
+          "explanation": "Scaler nie je selektor stĺpcov."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w02-066"
+    },
+    {
+      "type": "true_false",
+      "topic": "tsne",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Pri scikit-learn TSNE môžeme nastaviť perplexity=30 na vzorke s presne 30 riadkami.",
+      "explanation": "Perplexity musí byť menšia ako počet vzoriek.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Perplexity musí byť menšia ako počet vzoriek."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Perplexity musí byť menšia ako počet vzoriek."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w02-067"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "synthetic",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ pravdivé tvrdenia z kontrolovaného experimentu.",
+      "explanation": "Ilustrácia situácie s množstvom šumu, nie univerzálna záruka.",
+      "options": [
+        {
+          "id": "o5",
+          "text": "Výsledok je kompatibilný s hypotézou o škodlivosti šumu.",
+          "explanation": "Menej príznakov môže pomôcť generalizácii."
+        },
+        {
+          "id": "o4",
+          "text": "Výber 10 príznakov musí pomôcť na každom datasete.",
+          "explanation": "Závisí od signálu a šumu."
+        },
+        {
+          "id": "o2",
+          "text": "Filter dosiahol najvyššie skóre.",
+          "explanation": "0,86."
+        },
+        {
+          "id": "o3",
+          "text": "Z grafu poznáme presný počet vybraných šumových stĺpcov.",
+          "explanation": "Nie je zobrazený."
+        },
+        {
+          "id": "o1",
+          "text": "Všetky tri selekcie v tomto príklade prekonali baseline.",
+          "explanation": "0,86,0,83,0,80 >0,70."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "bar",
+        "xLabel": "Metóda",
+        "yLabel": "ROC AUC",
+        "x": [
+          "All",
+          "Filter",
+          "RFE",
+          "RF"
+        ],
+        "series": [
+          {
+            "name": "Test ROC AUC",
+            "values": [
+              0.7,
+              0.86,
+              0.83,
+              0.8
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w02-068"
+    },
+    {
+      "type": "short_answer",
+      "topic": "data_shapes",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Bank Marketing má 45211 vzoriek a 16 vstupných príznakov (target je oddelený). Po odstránení duration a predspracovaní má X_train 50 príznakov. Urči rozmery.",
+      "explanation": "Počet riadkov určuje split, počet stĺpcov transformácia.",
+      "code": "X = X.drop(columns=['duration'])\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, stratify=y)\nA = prep.fit_transform(X_tr)\nB = prep.transform(X_te)\nC = PCA(n_components=10).fit(A).transform(B)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "X.shape",
+          "kind": "shape",
+          "expected": [
+            45211,
+            15
+          ],
+          "explanation": "Odstránený jeden príznak."
+        },
+        {
+          "id": "f2",
+          "label": "X_te.shape",
+          "kind": "shape",
+          "expected": [
+            9043,
+            15
+          ],
+          "explanation": "ceil(9042,2)=9043."
+        },
+        {
+          "id": "f3",
+          "label": "A.shape",
+          "kind": "shape",
+          "expected": [
+            36168,
+            50
+          ],
+          "explanation": "45211−9043=36168."
+        },
+        {
+          "id": "f4",
+          "label": "C.shape",
+          "kind": "shape",
+          "expected": [
+            9043,
+            10
+          ],
+          "explanation": "PCA redukuje stĺpce, nie riadky."
+        }
+      ],
+      "id": "w02-069"
+    },
+    {
+      "type": "code_fill",
+      "topic": "metrics",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň hodnotenie podmnožiny príznakov a meranie času samotného trénovania pomocou perf_counter; y má triedy 0 a 1.",
+      "explanation": "Rovnaké príznaky na train aj test a metriky z pravdepodobnosti triedy 1.",
+      "code": "start = time.{{b1}}()\nclf = LogisticRegression(max_iter=1000)\nclf.fit({{b2}}, {{b3}})\nelapsed = time.perf_counter() - start\np = clf.predict_proba({{b4}})[:, {{b5}}]\nauc = roc_auc_score({{b6}}, p)\nap = average_precision_score(y_test, p)",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o3",
+              "text": "time_ns",
+              "explanation": "Iné jednotky než perf_counter."
+            },
+            {
+              "id": "o2",
+              "text": "sleep",
+              "explanation": "Uspí proces."
+            },
+            {
+              "id": "o4",
+              "text": "clock",
+              "explanation": "Neplatné moderné API."
+            },
+            {
+              "id": "o1",
+              "text": "perf_counter",
+              "explanation": "Monotónny čas na meranie trvania."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Monotónny čas na meranie trvania."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o4",
+              "text": "y_train",
+              "explanation": "Cieľ nie vstup."
+            },
+            {
+              "id": "o3",
+              "text": "X_train",
+              "explanation": "Iný počet príznakov."
+            },
+            {
+              "id": "o2",
+              "text": "X_test[cols]",
+              "explanation": "Trénovanie na teste."
+            },
+            {
+              "id": "o1",
+              "text": "X_train[cols]",
+              "explanation": "Tréningová podmnožina."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Tréningová podmnožina."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o3",
+              "text": "X_train",
+              "explanation": "Nie cieľ."
+            },
+            {
+              "id": "o4",
+              "text": "cols",
+              "explanation": "Názvy stĺpcov."
+            },
+            {
+              "id": "o1",
+              "text": "y_train",
+              "explanation": "Tréningové štítky."
+            },
+            {
+              "id": "o2",
+              "text": "y_test",
+              "explanation": "Nesprávne ciele."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Tréningové štítky."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o1",
+              "text": "X_test[cols]",
+              "explanation": "Rovnaké príznaky na teste."
+            },
+            {
+              "id": "o4",
+              "text": "y_test",
+              "explanation": "Cieľ nie vstup."
+            },
+            {
+              "id": "o2",
+              "text": "X_test",
+              "explanation": "Nesprávna šírka."
+            },
+            {
+              "id": "o3",
+              "text": "X_train[cols]",
+              "explanation": "Predikcia tréningu."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Rovnaké príznaky na teste."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o2",
+              "text": "0",
+              "explanation": "Negatívna trieda."
+            },
+            {
+              "id": "o4",
+              "text": ":",
+              "explanation": "Vracia oba stĺpce."
+            },
+            {
+              "id": "o3",
+              "text": "2",
+              "explanation": "Mimo rozsahu."
+            },
+            {
+              "id": "o1",
+              "text": "1",
+              "explanation": "Pozitívna trieda pri triedach 0 a 1."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Pozitívna trieda pri triedach 0 a 1."
+        },
+        {
+          "id": "b6",
+          "options": [
+            {
+              "id": "o4",
+              "text": "p",
+              "explanation": "Porovnáva predikciu so sebou."
+            },
+            {
+              "id": "o2",
+              "text": "y_train",
+              "explanation": "Iná množina."
+            },
+            {
+              "id": "o1",
+              "text": "y_test",
+              "explanation": "Skutočné testové ciele."
+            },
+            {
+              "id": "o3",
+              "text": "X_test",
+              "explanation": "Vstupy."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Skutočné testové ciele."
+        }
+      ],
+      "id": "w02-070"
+    },
+    {
+      "type": "code_multi",
+      "topic": "nonlinear_reduction",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o porovnaní projekcií.",
+      "explanation": "Rovnaké vzorky a poradie sú kľúčové pri vizualizácii aj metrike.",
+      "code": "X_sample = np.asarray(X_train)[sample_idx]\ny_sample = np.asarray(y_train)[sample_idx]\nZ = TSNE(n_components=2, random_state=42).fit_transform(X_sample)",
+      "options": [
+        {
+          "id": "o1",
+          "text": "y_sample a X_sample musia mať rovnaké poradie vzoriek.",
+          "explanation": "Každý štítok patrí k svojmu bodu."
+        },
+        {
+          "id": "o4",
+          "text": "Zoskupenie bodov podľa farby neznamená automaticky prirodzené klastre.",
+          "explanation": "Projekcia môže skresľovať."
+        },
+        {
+          "id": "o5",
+          "text": "Silhouette je vypočítaný z predict_proba.",
+          "explanation": "Používa vzdialenosti a štítky."
+        },
+        {
+          "id": "o3",
+          "text": "PCA, t-SNE a UMAP musia vytvoriť rovnakú geometriu.",
+          "explanation": "Optimalizujú iné kritériá."
+        },
+        {
+          "id": "o2",
+          "text": "Rôzne random_state môžu zmeniť súradnice.",
+          "explanation": "Stochastická optimalizácia."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w02-071"
+    },
+    {
+      "type": "theory_single",
+      "topic": "pca",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ktoré nastavenie PCA s full solverom vyberá počet komponentov na zachovanie aspoň približne 95 % rozptylu?",
+      "explanation": "Desatinný n_components pri full vyberá podľa kumulatívneho podielu.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "PCA(n_components=0.95, svd_solver=\"full\")",
+          "explanation": "Hranica vysvetleného rozptylu."
+        },
+        {
+          "id": "o2",
+          "text": "PCA(n_components=95)",
+          "explanation": "Presný počet komponentov."
+        },
+        {
+          "id": "o4",
+          "text": "PCA(k=0.95)",
+          "explanation": "Neplatný parameter."
+        },
+        {
+          "id": "o3",
+          "text": "PCA(explained_variance=0.95)",
+          "explanation": "Neplatný parameter."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-072"
+    },
+    {
+      "type": "code_multi",
+      "topic": "encoding",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o chýbajúcich hodnotách a kódovaní.",
+      "explanation": "NaN a text unknown sú odlišné reprezentácie; treba si uvedomiť, či boli nahradené pred fitom.",
+      "code": "df = df.replace('unknown', np.nan)\ncat_cols = df.select_dtypes(exclude='number').columns.tolist()\nenc = OneHotEncoder(handle_unknown='ignore', sparse_output=False)",
+      "options": [
+        {
+          "id": "o2",
+          "text": "replace môže zmeniť text unknown na NaN bez zmeny rozmerov.",
+          "explanation": "Nahradí hodnoty."
+        },
+        {
+          "id": "o3",
+          "text": "dropna() vždy odstráni všetky riadky s textom unknown aj bez replace.",
+          "explanation": "Text unknown nie je NaN."
+        },
+        {
+          "id": "o4",
+          "text": "NaN v kategorickom stĺpci môže OneHotEncoder reprezentovať vlastným binárnym stĺpcom, ak ho videl pri fit.",
+          "explanation": "Encoder môže spracovať NaN ako kategóriu."
+        },
+        {
+          "id": "o5",
+          "text": "OneHotEncoder automaticky imputuje numerický income priemerom.",
+          "explanation": "Na to slúži iný transformer."
+        },
+        {
+          "id": "o1",
+          "text": "isna() pred replace neoznačí samotný text unknown ako NaN.",
+          "explanation": "Text nie je chýbajúca hodnota podľa pandas."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w02-073"
+    },
+    {
+      "type": "theory_single",
+      "topic": "pca",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Aké kritérium optimalizuje prvá hlavná komponenta PCA?",
+      "explanation": "Prvá komponenta zachytí najväčší možný rozptyl v lineárnom smere jednotkovej dĺžky.",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Minimálny počet riadkov.",
+          "explanation": "Neredukuje vzorky."
+        },
+        {
+          "id": "o1",
+          "text": "Maximálny rozptyl projekcie.",
+          "explanation": "Ide o nesupervidovanú metódu."
+        },
+        {
+          "id": "o4",
+          "text": "Maximálnu koreláciu s y.",
+          "explanation": "Cieľové hodnoty nepotrebuje."
+        },
+        {
+          "id": "o2",
+          "text": "Maximálnu ROC AUC.",
+          "explanation": "Neoptimalizuje klasifikáciu."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-074"
+    },
+    {
+      "type": "short_answer",
+      "topic": "pca",
+      "difficulty": "hard",
+      "origin": "discord_inspired",
+      "prompt": "Podiely rozptylu sú zadané. Vypočítaj kumulatívny rozptyl a počet komponentov.",
+      "explanation": "Počty komponentov sú od 1, indexy od 0.",
+      "code": "v = np.array([0.36, 0.28, 0.16, 0.12, 0.08])\nc = np.cumsum(v)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "c[1]",
+          "kind": "number",
+          "expected": 0.64,
+          "explanation": "0,36+0,28.",
+          "tolerance": 1e-06
+        },
+        {
+          "id": "f2",
+          "label": "c[3]",
+          "kind": "number",
+          "expected": 0.92,
+          "explanation": "Súčet prvých 4.",
+          "tolerance": 1e-06
+        },
+        {
+          "id": "f3",
+          "label": "Počet komponentov na aspoň 80 %",
+          "kind": "integer",
+          "expected": 3,
+          "explanation": "0,36+0,28+0,16=0,80 (matematicky)."
+        },
+        {
+          "id": "f4",
+          "label": "Počet komponentov na aspoň 95 %",
+          "kind": "integer",
+          "expected": 5,
+          "explanation": "Štyri vysvetľujú len 92 %."
+        }
+      ],
+      "id": "w02-075"
+    },
+    {
+      "type": "true_false",
+      "topic": "encoding",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "OneHotEncoder(handle_unknown=\"ignore\") pri transformácii neznámej kategórie vytvorí nový stĺpec.",
+      "explanation": "Výstupné stĺpce sú naučené pri fit; neznáma kategória je reprezentovaná nulami pre daný vstup.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Výstupné stĺpce sú naučené pri fit; neznáma kategória je reprezentovaná nulami pre daný vstup."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Výstupné stĺpce sú naučené pri fit; neznáma kategória je reprezentovaná nulami pre daný vstup."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w02-076"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "pca",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ pravdivé tvrdenia z grafu porovnania prediktívneho signálu.",
+      "explanation": "Geometria, rozptyl a prediktívny výkon sa musia hodnotiť oddelene.",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Model na všetkých príznakoch má najvyššie AP.",
+          "explanation": "0,50."
+        },
+        {
+          "id": "o1",
+          "text": "10 PC má vyššiu ROC AUC než 2 PC.",
+          "explanation": "0,83 > 0,65."
+        },
+        {
+          "id": "o5",
+          "text": "Výsledky nedokazujú všeobecnú prevahu plnej reprezentácie.",
+          "explanation": "Ide o konkrétne porovnanie."
+        },
+        {
+          "id": "o3",
+          "text": "2 PC nemôžu niesť žiadny signál.",
+          "explanation": "ROC AUC je v tomto príklade 0,65."
+        },
+        {
+          "id": "o4",
+          "text": "Z grafu vyplýva presný kumulatívny rozptyl 10 PC.",
+          "explanation": "Graf zobrazuje metriky, nie rozptyl."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "bar",
+        "xLabel": "Reprezentácia",
+        "yLabel": "Skóre",
+        "x": [
+          "2 PC",
+          "10 PC",
+          "Všetky"
+        ],
+        "series": [
+          {
+            "name": "ROC AUC",
+            "values": [
+              0.65,
+              0.83,
+              0.88
+            ]
+          },
+          {
+            "name": "AP",
+            "values": [
+              0.18,
+              0.39,
+              0.5
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w02-077"
+    },
+    {
+      "type": "code_fill",
+      "topic": "feature_selection",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň výber desiatich príznakov pomocou ANOVA F-testu, získaj názvy a transformuj train aj test.",
+      "explanation": "Skóre a maska sa získajú z tréningu, transformácia zachováva rovnaké stĺpce.",
+      "code": "selector = SelectKBest({{b1}}, {{b2}})\nselector.{{b3}}(X_train, y_train)\ncols = X_train.columns[selector.{{b4}}()]\nA = selector.{{b5}}(X_train)\nB = selector.transform(X_test)",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o4",
+              "text": "scoring=f_classif",
+              "explanation": "Nesprávny názov parametra."
+            },
+            {
+              "id": "o3",
+              "text": "score_func=LogisticRegression()",
+              "explanation": "Nie skórovacia funkcia."
+            },
+            {
+              "id": "o2",
+              "text": "score_func=f_regression",
+              "explanation": "F-test pre regresiu."
+            },
+            {
+              "id": "o1",
+              "text": "score_func=f_classif",
+              "explanation": "Klasifikačný ANOVA F-test."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Klasifikačný ANOVA F-test."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o2",
+              "text": "n_features_to_select=10",
+              "explanation": "RFE parameter."
+            },
+            {
+              "id": "o4",
+              "text": "n_estimators=10",
+              "explanation": "Počet stromov."
+            },
+            {
+              "id": "o1",
+              "text": "k=10",
+              "explanation": "Ponechá 10 stĺpcov."
+            },
+            {
+              "id": "o3",
+              "text": "n_components=10",
+              "explanation": "PCA parameter."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Ponechá 10 stĺpcov."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o2",
+              "text": "transform",
+              "explanation": "Nenaučený selector."
+            },
+            {
+              "id": "o1",
+              "text": "fit",
+              "explanation": "Vypočíta skóre na train."
+            },
+            {
+              "id": "o4",
+              "text": "score",
+              "explanation": "Neučí sa."
+            },
+            {
+              "id": "o3",
+              "text": "predict",
+              "explanation": "Nie klasifikátor."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Vypočíta skóre na train."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o3",
+              "text": "get_params",
+              "explanation": "Vráti konfiguráciu."
+            },
+            {
+              "id": "o4",
+              "text": "pvalues_",
+              "explanation": "Nie maska."
+            },
+            {
+              "id": "o1",
+              "text": "get_support",
+              "explanation": "Vráti masku."
+            },
+            {
+              "id": "o2",
+              "text": "scores_",
+              "explanation": "Nie volateľná maska."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Vráti masku."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o3",
+              "text": "fit",
+              "explanation": "Neprodukuje maticu."
+            },
+            {
+              "id": "o2",
+              "text": "fit_transform",
+              "explanation": "Vyžaduje aj y a znovu fituje."
+            },
+            {
+              "id": "o4",
+              "text": "predict",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o1",
+              "text": "transform",
+              "explanation": "Aplikuje už naučený výber bez refitu."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Aplikuje už naučený výber bez refitu."
+        }
+      ],
+      "id": "w02-078"
+    },
+    {
+      "type": "theory_single",
+      "topic": "trustworthiness",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ktorá chyba je penalizovaná trustworthiness?",
+      "explanation": "Metrika penalizuje body, ktoré sa javili v projekcii ako susedia, hoci v origináli nimi neboli.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Falošní susedia v projekcii.",
+          "explanation": "Ide o lokálne poradie susedov."
+        },
+        {
+          "id": "o4",
+          "text": "Príliš veľa komponentov.",
+          "explanation": "Nie je penalizácia dimenzie samotnej."
+        },
+        {
+          "id": "o2",
+          "text": "Iba rozdelenie pôvodných susedov.",
+          "explanation": "To zachytáva continuity."
+        },
+        {
+          "id": "o3",
+          "text": "Chybné predikcie tried.",
+          "explanation": "Nie je klasifikačná metrika."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-079"
+    },
+    {
+      "type": "code_single",
+      "topic": "tsne",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo znamená tento zápis?",
+      "explanation": "Maska vyberie súradnicu číslo 0 pre vzorky s triedou 1.",
+      "code": "a = Z[y_sample == 1, 0]",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Všetky súradnice prvej vzorky.",
+          "explanation": "To by bolo Z[0,:]."
+        },
+        {
+          "id": "o4",
+          "text": "Pravdepodobnosti triedy 1.",
+          "explanation": "Z sú súradnice projekcie."
+        },
+        {
+          "id": "o1",
+          "text": "Prvá súradnica všetkých pozitívnych vzoriek.",
+          "explanation": "Booleovská maska vyberá riadky, 0 stĺpec."
+        },
+        {
+          "id": "o3",
+          "text": "Druhá súradnica negatívnych vzoriek.",
+          "explanation": "Nesprávna maska i stĺpec."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w02-080"
+    }
+  ]
+}

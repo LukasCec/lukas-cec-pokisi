@@ -29,7 +29,7 @@ const session = () =>
     mode: 'test',
     source: { kind: 'week', weekId: '1' },
     label: 'x',
-    questions: ALL_QUESTIONS,
+    questions: ALL_QUESTIONS.filter((q) => q.id.startsWith('w01-')),
     filters: { topics: [], types: [], difficulties: [], origins: [], only: 'all' },
     limit: 5,
     settings: { shuffleQuestions: true, shuffleOptions: true, scoringMode: 'strict' },

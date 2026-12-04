@@ -124,9 +124,9 @@ export function WeekDetail() {
               </li>
             ))}
           </ul>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          {week.week === 1 && <p className="text-xs text-slate-500 dark:text-slate-400">
             Nie všetko je oficiálna téma Week 1 – „doplnková prax“ (Pandas/NumPy, OHE, ColumnTransformer, rozmery) vychádza z opisov študentov.
-          </p>
+          </p>}
         </Panel>
         <Panel className="space-y-3">
           <h2 className="font-semibold">Tvoj pokrok</h2>

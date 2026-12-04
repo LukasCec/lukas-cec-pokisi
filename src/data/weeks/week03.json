@@ -1,0 +1,4715 @@
+{
+  "schemaVersion": 1,
+  "week": 3,
+  "title": "Regularizácia modelov",
+  "description": "Autorské otázky podľa krokov cvičenia 3, rozšírené o Ridge path a doplňovanie syntaxe podľa správ študentov. Grafy s ilustračnými údajmi sú označené; nejde o oficiálne otázky Moodle.",
+  "sources": [
+    {
+      "title": "POK-ISI — Cvičenie 3",
+      "url": "https://pok-isi.fei.tuke.sk/03-regularizacia.html"
+    },
+    {
+      "title": "Scikit-learn — PolynomialFeatures",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.PolynomialFeatures.html"
+    },
+    {
+      "title": "Scikit-learn — ElasticNet",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ElasticNet.html"
+    },
+    {
+      "title": "Scikit-learn — lasso_path",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.lasso_path.html"
+    },
+    {
+      "title": "Scikit-learn — validation_curve",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.validation_curve.html"
+    }
+  ],
+  "questions": [
+    {
+      "type": "code_single",
+      "topic": "polynomial",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo vypíše kód?",
+      "explanation": "Poradie je x1,x2,x1²,x1*x2,x2².",
+      "code": "x = np.array([[2, 3]])\ny = PolynomialFeatures(degree=2, include_bias=False).fit_transform(x)\nprint(y[0, 3])",
+      "options": [
+        {
+          "id": "o2",
+          "text": "4",
+          "explanation": "To je x1² na indexe 2."
+        },
+        {
+          "id": "o4",
+          "text": "3",
+          "explanation": "To je pôvodný x2."
+        },
+        {
+          "id": "o1",
+          "text": "6",
+          "explanation": "2×3=6."
+        },
+        {
+          "id": "o3",
+          "text": "9",
+          "explanation": "To je x2² na indexe 4."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-001"
+    },
+    {
+      "type": "theory_single",
+      "topic": "polynomial",
+      "difficulty": "medium",
+      "origin": "discord_inspired",
+      "prompt": "Koľko príznakov má PolynomialFeatures(degree=2, include_bias=False) pri 10 vstupoch?",
+      "explanation": "10 lineárnych + 10 štvorcov + 45 dvojíc = 65.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "100",
+          "explanation": "Nie všetky usporiadané dvojice sa počítajú."
+        },
+        {
+          "id": "o2",
+          "text": "55",
+          "explanation": "Len kvadratické členy."
+        },
+        {
+          "id": "o3",
+          "text": "66",
+          "explanation": "Zahŕňa konštantu."
+        },
+        {
+          "id": "o1",
+          "text": "65",
+          "explanation": "C(12,2)−1=65."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-002"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "validation_curve",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ pravdivé tvrdenia o validačnej krivke Ridge.",
+      "explanation": "Pri slabej penalizácii môže byť overfit, pri príliš silnej underfit; optimálnu hodnotu vyberáme z validačnej krivky.",
+      "options": [
+        {
+          "id": "o5",
+          "text": "Podľa grafu poznáme presnú RMSE finálneho testu.",
+          "explanation": "Test nie je zobrazený."
+        },
+        {
+          "id": "o4",
+          "text": "Najmenšia medzera automaticky znamená najlepší model.",
+          "explanation": "Pri 1000 je medzera 3, ale chyba 76."
+        },
+        {
+          "id": "o2",
+          "text": "Pri alpha=0,01 je medzera 80.",
+          "explanation": "110−30."
+        },
+        {
+          "id": "o3",
+          "text": "Pri alpha=1000 je train chyba vyššia než pri alpha=10.",
+          "explanation": "73>41."
+        },
+        {
+          "id": "o1",
+          "text": "Najlepšia z hodnotených alpha je 10.",
+          "explanation": "Minimálna val RMSE 59."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o3"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "line",
+        "xLabel": "alpha (doprava silnejšia; log kroky)",
+        "yLabel": "RMSE",
+        "x": [
+          "0.01",
+          "0.1",
+          "1",
+          "10",
+          "100",
+          "1000"
+        ],
+        "series": [
+          {
+            "name": "Train RMSE",
+            "values": [
+              30,
+              31,
+              34,
+              41,
+              52,
+              73
+            ]
+          },
+          {
+            "name": "Validation RMSE",
+            "values": [
+              110,
+              95,
+              78,
+              59,
+              64,
+              76
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w03-003"
+    },
+    {
+      "type": "true_false",
+      "topic": "supplementary",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ak opakovaná CV s rôznymi random_state vyberá rôzne best_alpha, znamená to automaticky chybu implementácie.",
+      "explanation": "Výber hyperparametrov môže byť citlivý na konkrétne rozdelenie vzoriek, najmä pri malom datasete.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Výber hyperparametrov môže byť citlivý na konkrétne rozdelenie vzoriek, najmä pri malom datasete."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Výber hyperparametrov môže byť citlivý na konkrétne rozdelenie vzoriek, najmä pri malom datasete."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w03-004"
+    },
+    {
+      "type": "short_answer",
+      "topic": "validation_curve",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Pre 30 alpha a 5-fold CV urči rozmery a počet trénovaní bez dodatočného fitu.",
+      "explanation": "Každý hyperparameter sa vyhodnotí na každom folde.",
+      "code": "tr, va = validation_curve(pipe, X_train, y_train, param_name='ridge__alpha', param_range=np.logspace(-4,4,30), cv=5, scoring='neg_root_mean_squared_error')\nmean = (-va).mean(axis=1)\nsd = (-va).std(axis=1, ddof=1)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "tr.shape",
+          "kind": "shape",
+          "expected": [
+            30,
+            5
+          ],
+          "explanation": "30 konfigurácií × 5 foldov."
+        },
+        {
+          "id": "f2",
+          "label": "va.shape",
+          "kind": "shape",
+          "expected": [
+            30,
+            5
+          ],
+          "explanation": "Rovnaké rozmery."
+        },
+        {
+          "id": "f3",
+          "label": "mean.shape",
+          "kind": "shape",
+          "expected": [
+            30
+          ],
+          "explanation": "Priemer cez foldy."
+        },
+        {
+          "id": "f4",
+          "label": "Počet trénovaní",
+          "kind": "integer",
+          "expected": 150,
+          "explanation": "30×5; validation_curve sama nerefitne najlepšiu konfiguráciu."
+        }
+      ],
+      "id": "w03-005"
+    },
+    {
+      "type": "code_fill",
+      "topic": "supplementary",
+      "difficulty": "hard",
+      "origin": "discord_inspired",
+      "prompt": "Doplň ladenie Elastic Net: krok reg, 3 alpha, 3 l1_ratio, 5 foldov, minimalizuj RMSE cez záporné skóre.",
+      "explanation": "Dve podčiarky sú potrebné medzi pomenovaným krokom a parametrom.",
+      "code": "pipe = Pipeline([('scaler', StandardScaler()), ('reg', ElasticNet(max_iter=50000))])\nparams = {\n    {{b1}}: [0.01, 0.1, 1],\n    {{b2}}: [0.2, 0.5, 0.8]\n}\ngrid = {{b3}}(pipe, params, cv=5, scoring='neg_root_mean_squared_error')\ngrid.{{b4}}(X_train, y_train)\nbest = grid.{{b5}}",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o4",
+              "text": "\"alpha\"",
+              "explanation": "Chýba názov kroku."
+            },
+            {
+              "id": "o3",
+              "text": "\"elasticnet__alpha\"",
+              "explanation": "Iný názov kroku."
+            },
+            {
+              "id": "o1",
+              "text": "\"reg__alpha\"",
+              "explanation": "Pomenovaný krok reg."
+            },
+            {
+              "id": "o2",
+              "text": "\"reg_alpha\"",
+              "explanation": "Chýba podčiarka."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Pomenovaný krok reg."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o2",
+              "text": "\"reg_l1ratio\"",
+              "explanation": "Nesprávna syntax."
+            },
+            {
+              "id": "o4",
+              "text": "\"l1_ratio\"",
+              "explanation": "Chýba krok."
+            },
+            {
+              "id": "o1",
+              "text": "\"reg__l1_ratio\"",
+              "explanation": "Presný názov parametra aj kroku."
+            },
+            {
+              "id": "o3",
+              "text": "\"reg__l1ratio\"",
+              "explanation": "Chýba podčiarka v parametri."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Presný názov parametra aj kroku."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o3",
+              "text": "Lasso",
+              "explanation": "Iný model."
+            },
+            {
+              "id": "o2",
+              "text": "ParameterGrid",
+              "explanation": "Len generuje konfigurácie."
+            },
+            {
+              "id": "o4",
+              "text": "validation_curve",
+              "explanation": "Mení jeden parameter, nie takto."
+            },
+            {
+              "id": "o1",
+              "text": "GridSearchCV",
+              "explanation": "Skúša kombinácie."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Skúša kombinácie."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o2",
+              "text": "predict",
+              "explanation": "Ešte nenatrénované."
+            },
+            {
+              "id": "o3",
+              "text": "transform",
+              "explanation": "Nie výber hyperparametrov."
+            },
+            {
+              "id": "o1",
+              "text": "fit",
+              "explanation": "Spustí vyhľadávanie."
+            },
+            {
+              "id": "o4",
+              "text": "score",
+              "explanation": "Ešte nenatrénované."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Spustí vyhľadávanie."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o4",
+              "text": "coef_",
+              "explanation": "Koeficienty nie hyperparametre."
+            },
+            {
+              "id": "o2",
+              "text": "best_params",
+              "explanation": "Chýba podčiarka."
+            },
+            {
+              "id": "o1",
+              "text": "best_params_",
+              "explanation": "Slovník najlepších nastavení."
+            },
+            {
+              "id": "o3",
+              "text": "best_score_",
+              "explanation": "Skóre, nie nastavenia."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Slovník najlepších nastavení."
+        }
+      ],
+      "id": "w03-006"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "overfitting",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o bias, variance a generalizačnej medzere.",
+      "explanation": "Veľká medzera naznačuje problém s generalizáciou; dôležitá je aj absolútna chyba.",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Príliš silná regularizácia môže zvýšiť bias.",
+          "explanation": "Model je obmedzený."
+        },
+        {
+          "id": "o3",
+          "text": "Malá generalizačná medzera vždy dokazuje výborný model.",
+          "explanation": "Obe chyby môžu byť vysoké."
+        },
+        {
+          "id": "o4",
+          "text": "Test sa nemá používať na výber hyperparametrov.",
+          "explanation": "Skreslilo by to finálne hodnotenie."
+        },
+        {
+          "id": "o5",
+          "text": "Vysoká variance znamená nutne vysokú trénovaciu chybu.",
+          "explanation": "Overfit môže mať nízku train chybu."
+        },
+        {
+          "id": "o1",
+          "text": "Pri overfittingu môže train chyba klesať a validačná rásť.",
+          "explanation": "Model sa prispôsobuje tréningovému šumu."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-007"
+    },
+    {
+      "type": "code_multi",
+      "topic": "regularization",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o kóde.",
+      "explanation": "l1_ratio=1 je L1 a l1_ratio=0 je L2 časť účelovej funkcie Elastic Net.",
+      "code": "reg = ElasticNet(alpha=1.0, l1_ratio=0.8, max_iter=50000)\nreg.fit(X_train, y_train)",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Model môže mať presne nulové koeficienty.",
+          "explanation": "L1 zložka umožňuje sparsitu."
+        },
+        {
+          "id": "o3",
+          "text": "max_iter určuje počet foldov.",
+          "explanation": "Určuje limit optimalizácie."
+        },
+        {
+          "id": "o2",
+          "text": "alpha určuje celkovú silu penalizácie.",
+          "explanation": "Násobí regularizačný člen."
+        },
+        {
+          "id": "o1",
+          "text": "l1_ratio=0.8 dáva väčší relatívny podiel L1 než 0.2.",
+          "explanation": "Pomer L1 rastie."
+        },
+        {
+          "id": "o5",
+          "text": "Rovnaké alpha garantuje rovnaké koeficienty Ridge a Elastic Net.",
+          "explanation": "Odlišná penalizácia."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-008"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "regularization_path",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o Lasso regularizačnej ceste.",
+      "explanation": "Regularizačná cesta ukazuje koeficienty v závislosti od alpha, nie validačnú chybu.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pri dostatočne silnej L1 penalizácii môžu byť všetky penalizované koeficienty nulové.",
+          "explanation": "Veľké alpha podporuje sparsitu."
+        },
+        {
+          "id": "o3",
+          "text": "Z grafu koeficientov vieme automaticky zvoliť alpha s najnižšou RMSE.",
+          "explanation": "Potrebujeme validačnú chybu."
+        },
+        {
+          "id": "o5",
+          "text": "lasso_path vyžaduje polynomické príznaky.",
+          "explanation": "V cvičení používa pôvodné príznaky."
+        },
+        {
+          "id": "o4",
+          "text": "Koeficient môže zmeniť znamienko pozdĺž cesty.",
+          "explanation": "Nie je všeobecne monotónny."
+        },
+        {
+          "id": "o2",
+          "text": "Poradie vstupu závisí aj od korelácií príznakov.",
+          "explanation": "Nie je univerzálnym rebríčkom dôležitosti."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-009"
+    },
+    {
+      "type": "code_fill",
+      "topic": "polynomial",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň Pipeline pre polynóm druhého stupňa bez konštantného stĺpca, štandardizáciu a lineárnu regresiu. Vyhodnoť obe RMSE cez CV.",
+      "explanation": "Polynóm aj scaler sú vo vnútri CV; vyššia záporná RMSE znamená nižšiu chybu.",
+      "code": "model = Pipeline([\n    ('poly', PolynomialFeatures({{b1}}, {{b2}})),\n    ('scaler', {{b3}}),\n    ('reg', LinearRegression())\n])\nscores = cross_validate(model, X_train, y_train, cv=cv,\n    scoring={{b4}}, {{b5}})\ntrain_rmse = {{b6}}scores['train_score'].mean()\nval_rmse = -scores['test_score'].mean()",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o2",
+              "text": "n_degree=2",
+              "explanation": "Preklep."
+            },
+            {
+              "id": "o1",
+              "text": "degree=2",
+              "explanation": "Polynóm do stupňa 2."
+            },
+            {
+              "id": "o3",
+              "text": "n_components=2",
+              "explanation": "PCA parameter."
+            },
+            {
+              "id": "o4",
+              "text": "k=2",
+              "explanation": "Neplatné."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Polynóm do stupňa 2."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o1",
+              "text": "include_bias=False",
+              "explanation": "Nevytvorí stĺpec jednotiek."
+            },
+            {
+              "id": "o2",
+              "text": "include_bias=True",
+              "explanation": "Pridá konštantný stĺpec."
+            },
+            {
+              "id": "o3",
+              "text": "fit_intercept=False",
+              "explanation": "Nie je parameter PolynomialFeatures."
+            },
+            {
+              "id": "o4",
+              "text": "bias=False",
+              "explanation": "Preklep."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Nevytvorí stĺpec jednotiek."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o4",
+              "text": "Ridge()",
+              "explanation": "Nejde o transformer."
+            },
+            {
+              "id": "o1",
+              "text": "StandardScaler()",
+              "explanation": "Inštancia transformera."
+            },
+            {
+              "id": "o3",
+              "text": "LabelEncoder()",
+              "explanation": "Je pre y."
+            },
+            {
+              "id": "o2",
+              "text": "StandardScaler",
+              "explanation": "Chýba inštancia."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Inštancia transformera."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o4",
+              "text": "\"accuracy\"",
+              "explanation": "Klasifikačná metrika."
+            },
+            {
+              "id": "o1",
+              "text": "\"neg_root_mean_squared_error\"",
+              "explanation": "Záporná RMSE."
+            },
+            {
+              "id": "o2",
+              "text": "\"root_mean_squared_error\"",
+              "explanation": "Nie je názov sklearn scoreru."
+            },
+            {
+              "id": "o3",
+              "text": "\"neg_mean_squared_error\"",
+              "explanation": "MSE, nie RMSE."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Záporná RMSE."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o1",
+              "text": "return_train_score=True",
+              "explanation": "Uloží trénovacie skóre."
+            },
+            {
+              "id": "o4",
+              "text": "train_score=True",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o3",
+              "text": "return_train_score=False",
+              "explanation": "Trénovacie skóre nebude v slovníku."
+            },
+            {
+              "id": "o2",
+              "text": "return_train_scores=True",
+              "explanation": "Nesprávny názov."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Uloží trénovacie skóre."
+        },
+        {
+          "id": "b6",
+          "options": [
+            {
+              "id": "o3",
+              "text": "2*",
+              "explanation": "Nesprávne znamienko aj mierka."
+            },
+            {
+              "id": "o2",
+              "text": "+",
+              "explanation": "Zostane záporné."
+            },
+            {
+              "id": "o1",
+              "text": "-",
+              "explanation": "Záporné skóre prevedie na RMSE."
+            },
+            {
+              "id": "o4",
+              "text": "0*",
+              "explanation": "Vynuluje chybu."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Záporné skóre prevedie na RMSE."
+        }
+      ],
+      "id": "w03-010"
+    },
+    {
+      "type": "code_single",
+      "topic": "regularization",
+      "difficulty": "medium",
+      "origin": "discord_inspired",
+      "prompt": "Ktorý názov parametra je správny v tejto Pipeline?",
+      "explanation": "Názov kroku je en, preto en__l1_ratio.",
+      "code": "p = Pipeline([('scaler', StandardScaler()), ('en', ElasticNet())])\nparams = {'en__alpha': [0.1, 1]}",
+      "options": [
+        {
+          "id": "o1",
+          "text": "en__l1_ratio",
+          "explanation": "Názov kroku + dve podčiarky."
+        },
+        {
+          "id": "o4",
+          "text": "l1_ratio",
+          "explanation": "Samostatný estimator, nie Pipeline."
+        },
+        {
+          "id": "o2",
+          "text": "en_l1_ratio",
+          "explanation": "Iba jedna podčiarka."
+        },
+        {
+          "id": "o3",
+          "text": "elasticnet__l1_ratio",
+          "explanation": "Platí pre automatický názov, nie en."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-011"
+    },
+    {
+      "type": "short_answer",
+      "topic": "bootstrap",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "X_train má 353 riadkov a 10 príznakov, y_train je 1D. Pridáme dve kópie bmi, potom 50 bootstrapov rovnakého rozsahu.",
+      "explanation": "Počet unikátnych bootstrap riadkov môže byť menší než 353.",
+      "code": "X_corr = X_train.copy()\nX_corr['bmi_copy_1'] = X_corr['bmi'] + rng.normal(0, noise_std, len(X_corr))\nX_corr['bmi_copy_2'] = X_corr['bmi'] + rng.normal(0, noise_std, len(X_corr))\nXb, yb = resample(X_corr, y_train, replace=True, random_state=1)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "X_corr.shape",
+          "kind": "shape",
+          "expected": [
+            353,
+            12
+          ],
+          "explanation": "Dva nové stĺpce."
+        },
+        {
+          "id": "f2",
+          "label": "Xb.shape",
+          "kind": "shape",
+          "expected": [
+            353,
+            12
+          ],
+          "explanation": "Default n_samples je pôvodný počet."
+        },
+        {
+          "id": "f3",
+          "label": "yb.shape",
+          "kind": "shape",
+          "expected": [
+            353
+          ],
+          "explanation": "Predpoklad y_train je 1D."
+        },
+        {
+          "id": "f4",
+          "label": "Frekvencia pri 17 výberoch z 50",
+          "kind": "number",
+          "expected": 0.34,
+          "explanation": "17/50.",
+          "tolerance": 1e-06
+        }
+      ],
+      "id": "w03-012"
+    },
+    {
+      "type": "true_false",
+      "topic": "regularization_path",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Pri Ridge regularizačnej ceste môže validačná RMSE rásť aj keď sa celková norma koeficientov zmenšuje.",
+      "explanation": "Zmenšovanie koeficientov nemusí zlepšiť výkon, príliš silná penalizácia môže viesť k underfittingu.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Zmenšovanie koeficientov nemusí zlepšiť výkon, príliš silná penalizácia môže viesť k underfittingu."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Zmenšovanie koeficientov nemusí zlepšiť výkon, príliš silná penalizácia môže viesť k underfittingu."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-013"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "regularization_path",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Lasso path má os alpha zoradenú od najsilnejšej po najslabšiu penalizáciu. Označ pravdivé tvrdenia.",
+      "explanation": "Čítaj smer osi alpha a hodnoty koeficientov.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Koeficient s3 zmenil znamienko medzi 0,1 a 0,01.",
+          "explanation": "−2 → 1."
+        },
+        {
+          "id": "o3",
+          "text": "bp je nenulový pri alpha=10.",
+          "explanation": "Je 0."
+        },
+        {
+          "id": "o2",
+          "text": "bmi je nenulový už pri alpha=1.",
+          "explanation": "Hodnota 3."
+        },
+        {
+          "id": "o5",
+          "text": "Optimálna alpha je určite 0,01.",
+          "explanation": "Graf neobsahuje validačnú chybu."
+        },
+        {
+          "id": "o1",
+          "text": "Pri alpha=100 sú všetky zobrazené koeficienty nulové.",
+          "explanation": "Všetky tri krivky začínajú na nule."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "line",
+        "xLabel": "alpha (doprava slabšia regularizácia; log kroky)",
+        "yLabel": "Koeficient",
+        "x": [
+          "100",
+          "10",
+          "1",
+          "0.1",
+          "0.01"
+        ],
+        "series": [
+          {
+            "name": "bmi",
+            "values": [
+              0,
+              0,
+              3,
+              7,
+              9
+            ]
+          },
+          {
+            "name": "bp",
+            "values": [
+              0,
+              0,
+              0,
+              3,
+              5
+            ]
+          },
+          {
+            "name": "s3",
+            "values": [
+              0,
+              0,
+              -1,
+              -2,
+              1
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w03-014"
+    },
+    {
+      "type": "theory_single",
+      "topic": "regularization",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ktoré nastavenie zodpovedá silnejšej regularizácii Ridge?",
+      "explanation": "Pri Ridge vyššie alpha znamená silnejšiu penalizáciu.",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Ridge(alpha=1)",
+          "explanation": "Slabšia než 100."
+        },
+        {
+          "id": "o4",
+          "text": "Ridge(alpha=0.1)",
+          "explanation": "Slabšia než 100."
+        },
+        {
+          "id": "o2",
+          "text": "Ridge(alpha=0.01)",
+          "explanation": "Slabšia penalizácia."
+        },
+        {
+          "id": "o1",
+          "text": "Ridge(alpha=100)",
+          "explanation": "Najvyššia alpha."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-015"
+    },
+    {
+      "type": "code_single",
+      "topic": "validation_curve",
+      "difficulty": "medium",
+      "origin": "discord_inspired",
+      "prompt": "Čo vypíše tento kód?",
+      "explanation": "Najmenšia hodnota 58 je na indexe 1, poradové číslo 2.",
+      "code": "rmse = np.array([62, 58, 60, 75])\nprint(np.argmin(rmse) + 1)",
+      "options": [
+        {
+          "id": "o1",
+          "text": "2",
+          "explanation": "argmin=1, +1=2."
+        },
+        {
+          "id": "o2",
+          "text": "1",
+          "explanation": "Index bez +1."
+        },
+        {
+          "id": "o3",
+          "text": "58",
+          "explanation": "Minimum, nie index."
+        },
+        {
+          "id": "o4",
+          "text": "4",
+          "explanation": "Najvyššia chyba je na indexe 3."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-016"
+    },
+    {
+      "type": "code_fill",
+      "topic": "bootstrap",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň bootstrap z X_corr a y_train s opakovaním, Lasso a počítanie nenulových koeficientov. Každý beh má vlastný seed a masku explicitne konvertuj na celé čísla.",
+      "explanation": "Vzorkovanie s opakovaním zachováva zosúladenie X,y a sleduje stabilitu pri fixnom alpha.",
+      "code": "counts = pd.Series(0, index=tracked, dtype=int)\nfor seed in range(50):\n    Xb, yb = resample(X_corr, y_train, {{b1}}, {{b2}})\n    model = Pipeline([('scaler', StandardScaler()), ('lasso', Lasso(alpha=2.0, max_iter=50000))])\n    model.{{b3}}(Xb, yb)\n    w = pd.Series(model.named_steps['lasso'].{{b4}}, index=X_corr.columns)\n    selected = ~np.isclose(w[tracked], 0, atol=1e-10, rtol=0)\n    counts += selected.astype({{b5}})\nfreq = counts / {{b6}}",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o2",
+              "text": "replace=False",
+              "explanation": "Bez opakovania."
+            },
+            {
+              "id": "o3",
+              "text": "bootstrap=False",
+              "explanation": "Neplatný argument."
+            },
+            {
+              "id": "o4",
+              "text": "shuffle=True",
+              "explanation": "Neurčuje opakovanie."
+            },
+            {
+              "id": "o1",
+              "text": "replace=True",
+              "explanation": "Vzorkovanie s opakovaním."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Vzorkovanie s opakovaním."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o2",
+              "text": "random_state=42",
+              "explanation": "Rovnaký výber pri každom behu."
+            },
+            {
+              "id": "o4",
+              "text": "random_state=0",
+              "explanation": "Rovnaký výber."
+            },
+            {
+              "id": "o3",
+              "text": "seed=seed",
+              "explanation": "Preklep."
+            },
+            {
+              "id": "o1",
+              "text": "random_state=seed",
+              "explanation": "Reprodukovateľne odlišné výbery."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Reprodukovateľne odlišné výbery."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o3",
+              "text": "transform",
+              "explanation": "Nie trénovanie Lasso."
+            },
+            {
+              "id": "o2",
+              "text": "predict",
+              "explanation": "Nenatrénovaný objekt."
+            },
+            {
+              "id": "o4",
+              "text": "score",
+              "explanation": "Netrenuje."
+            },
+            {
+              "id": "o1",
+              "text": "fit",
+              "explanation": "Fit na bootstrap vzorke."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Fit na bootstrap vzorke."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o4",
+              "text": "feature_importances_",
+              "explanation": "Nie Lasso."
+            },
+            {
+              "id": "o3",
+              "text": "intercept_",
+              "explanation": "Skalár."
+            },
+            {
+              "id": "o1",
+              "text": "coef_",
+              "explanation": "Naučené koeficienty."
+            },
+            {
+              "id": "o2",
+              "text": "coef",
+              "explanation": "Chýba podčiarka."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Naučené koeficienty."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o3",
+              "text": "bool",
+              "explanation": "Nie explicitný prevod na počet."
+            },
+            {
+              "id": "o1",
+              "text": "int",
+              "explanation": "True→1, False→0."
+            },
+            {
+              "id": "o2",
+              "text": "str",
+              "explanation": "Text nie počty."
+            },
+            {
+              "id": "o4",
+              "text": "object",
+              "explanation": "Neurčuje numerickú konverziu."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "True→1, False→0."
+        },
+        {
+          "id": "b6",
+          "options": [
+            {
+              "id": "o1",
+              "text": "50",
+              "explanation": "Počet opakovaní."
+            },
+            {
+              "id": "o2",
+              "text": "len(X_corr)",
+              "explanation": "Počet vzoriek, nie behov."
+            },
+            {
+              "id": "o3",
+              "text": "len(tracked)",
+              "explanation": "Počet príznakov."
+            },
+            {
+              "id": "o4",
+              "text": "100",
+              "explanation": "Nesprávny menovateľ."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Počet opakovaní."
+        }
+      ],
+      "id": "w03-017"
+    },
+    {
+      "type": "theory_single",
+      "topic": "final_evaluation",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Kedy smieme použiť odloženú testovaciu množinu?",
+      "explanation": "Až po voľbe konfigurácie, na jednorazové nezávislé hodnotenie.",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Pri každej alpha a vybrať najnižšiu test RMSE.",
+          "explanation": "Únik informácie pri výbere."
+        },
+        {
+          "id": "o1",
+          "text": "Po výbere alpha a natrénovaní finálneho modelu na celom train.",
+          "explanation": "Test je finálny odhad."
+        },
+        {
+          "id": "o3",
+          "text": "Na fit StandardScaler pred CV.",
+          "explanation": "Preprocessing leakage."
+        },
+        {
+          "id": "o4",
+          "text": "Ako náhradu y_train počas fit.",
+          "explanation": "Trénovanie na nesprávnych cieľoch."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-018"
+    },
+    {
+      "type": "code_multi",
+      "topic": "polynomial",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia.",
+      "explanation": "Príznaky sa expandujú pred škálovaním, aby aj interakcie a mocniny mali primeranú mierku.",
+      "code": "p = Pipeline([('poly', PolynomialFeatures(degree=2, include_bias=False)), ('scaler', StandardScaler()), ('reg', Ridge(alpha=10))])\np.fit(X_train, y_train)",
+      "options": [
+        {
+          "id": "o5",
+          "text": "Ridge vyžaduje argument l1_ratio.",
+          "explanation": "Nemá L1 zložku."
+        },
+        {
+          "id": "o4",
+          "text": "Pri predikcii dostane Pipeline pôvodných 10 stĺpcov.",
+          "explanation": "Transformácie vykoná automaticky."
+        },
+        {
+          "id": "o3",
+          "text": "Po fit je coef_ modelu dlhé 10.",
+          "explanation": "Regresor dostane 65 stĺpcov."
+        },
+        {
+          "id": "o2",
+          "text": "scaler následne škáluje 65 výstupných stĺpcov.",
+          "explanation": "Poradie v Pipeline."
+        },
+        {
+          "id": "o1",
+          "text": "poly vytvorí 65 stĺpcov pri 10 vstupoch.",
+          "explanation": "C(12,2)−1=65."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-019"
+    },
+    {
+      "type": "short_answer",
+      "topic": "metrics",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Vypočítaj MAE, MSE a RMSE z uvedených predikcií.",
+      "explanation": "RMSE je odmocnina priemeru štvorcov, nie priemer odmocnín.",
+      "code": "y_test = np.array([2, 4, 6, 8])\ny_pred = np.array([2, 2, 6, 6])",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "MAE",
+          "kind": "number",
+          "expected": 1.0,
+          "explanation": "(0+2+0+2)/4=1.",
+          "tolerance": 1e-06
+        },
+        {
+          "id": "f2",
+          "label": "MSE",
+          "kind": "number",
+          "expected": 2.0,
+          "explanation": "(0+4+0+4)/4=2.",
+          "tolerance": 1e-06
+        },
+        {
+          "id": "f3",
+          "label": "RMSE",
+          "kind": "number",
+          "expected": 1.4142135623730951,
+          "explanation": "sqrt(2).",
+          "tolerance": 1e-06
+        },
+        {
+          "id": "f4",
+          "label": "R²",
+          "kind": "number",
+          "expected": 0.6,
+          "explanation": "SSE=8, SST=20, 1−8/20=0,6.",
+          "tolerance": 1e-06
+        }
+      ],
+      "id": "w03-020"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "overfitting",
+      "difficulty": "hard",
+      "origin": "experiment",
+      "prompt": "Označ pravdivé tvrdenia z krivky z tvojho experimentu.",
+      "explanation": "Vyhodnotenie komplexity podľa validačnej chyby, nie podľa train minima.",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Stupeň 3 je najlepší, pretože má najnižšiu train RMSE.",
+          "explanation": "Validácia ukazuje opak."
+        },
+        {
+          "id": "o4",
+          "text": "Model degree=3 musí mať najnižšiu testovaciu chybu.",
+          "explanation": "Testové skóre nepoznáme."
+        },
+        {
+          "id": "o5",
+          "text": "Pokles train a rast val chyby je prejav overfittingu.",
+          "explanation": "Zodpovedá pozorovanému trendu."
+        },
+        {
+          "id": "o1",
+          "text": "Stupeň 3 má najväčšiu generalizačnú medzeru.",
+          "explanation": "1402,18−14,10."
+        },
+        {
+          "id": "o2",
+          "text": "Stupeň 1 má najnižšiu validačnú RMSE.",
+          "explanation": "55,39 je minimum."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "line",
+        "xLabel": "Stupeň polynómu",
+        "yLabel": "RMSE",
+        "x": [
+          1,
+          2,
+          3
+        ],
+        "series": [
+          {
+            "name": "Train RMSE",
+            "values": [
+              53.35,
+              47.63,
+              14.1
+            ]
+          },
+          {
+            "name": "Validation RMSE",
+            "values": [
+              55.39,
+              62.5,
+              1402.18
+            ]
+          }
+        ],
+        "caption": "Namerané hodnoty z používateľovho skoršieho experimentu (nie oficiálny výstup)."
+      },
+      "id": "w03-021"
+    },
+    {
+      "type": "true_false",
+      "topic": "regularization",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Pri ElasticNet(alpha=1, l1_ratio=1) je L2 zložka penalizácie nulová.",
+      "explanation": "Pomer L1 je 1, pomer L2 je 1−l1_ratio=0; účelová funkcia zodpovedá Lasso pri rovnakej konfigurácii.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Pomer L1 je 1, pomer L2 je 1−l1_ratio=0; účelová funkcia zodpovedá Lasso pri rovnakej konfigurácii."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Pomer L1 je 1, pomer L2 je 1−l1_ratio=0; účelová funkcia zodpovedá Lasso pri rovnakej konfigurácii."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-022"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "bootstrap",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o bootstrap stabilite výberu.",
+      "explanation": "Bootstrap mení trénovaciu vzorku, aby sa preskúmala citlivosť výberu.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Silne korelované príznaky môžu byť vyberané nestabilne.",
+          "explanation": "L1 môže striedať alternatívy."
+        },
+        {
+          "id": "o1",
+          "text": "Vzorkovanie s opakovaním môže zopakovať niektoré riadky.",
+          "explanation": "replace=True."
+        },
+        {
+          "id": "o2",
+          "text": "Niektoré pôvodné riadky sa v konkrétnej vzorke nemusia objaviť.",
+          "explanation": "Výber s opakovaním."
+        },
+        {
+          "id": "o3",
+          "text": "Bootstrap musí mať menší celkový počet riadkov než tréning.",
+          "explanation": "Často má rovnaký počet."
+        },
+        {
+          "id": "o5",
+          "text": "Frekvencia výberu je automaticky p-hodnota.",
+          "explanation": "Nie je štatistický test."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-023"
+    },
+    {
+      "type": "code_single",
+      "topic": "supplementary",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo vypíše kód pre počet rôznych najlepších alpha?",
+      "explanation": "np.unique odstraňuje opakovania.",
+      "code": "best_alphas = np.array([0.1, 1, 1, 10, 0.1])\nprint(len(np.unique(best_alphas)))",
+      "options": [
+        {
+          "id": "o1",
+          "text": "3",
+          "explanation": "Unikátne 0.1,1,10."
+        },
+        {
+          "id": "o3",
+          "text": "2",
+          "explanation": "Počet opakujúcich sa hodnôt nie unikátnych."
+        },
+        {
+          "id": "o4",
+          "text": "10",
+          "explanation": "Maximum, nie počet."
+        },
+        {
+          "id": "o2",
+          "text": "5",
+          "explanation": "Počet behov."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-024"
+    },
+    {
+      "type": "code_fill",
+      "topic": "regularization_path",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň regularizačnú cestu na 10 pôvodných príznakoch (bez interceptu).",
+      "explanation": "lasso_path nefitujúci intercept vyžaduje vhodné centrovanie; koeficienty sledujeme pozdĺž mriežky.",
+      "code": "X_scaled = StandardScaler().{{b1}}(X_train)\ny_centered = np.asarray(y_train - {{b2}})\nalphas, coefs, _ = {{b3}}(X_scaled, y_centered,\n    alphas=np.{{b4}}(2, -3, 100), max_iter=50000)\nentered = np.abs(coefs) {{b5}} 1e-10",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o1",
+              "text": "fit_transform",
+              "explanation": "Naučí scaler a transformuje train."
+            },
+            {
+              "id": "o2",
+              "text": "transform",
+              "explanation": "Nenaučený scaler."
+            },
+            {
+              "id": "o3",
+              "text": "fit",
+              "explanation": "Objekt, nie matica."
+            },
+            {
+              "id": "o4",
+              "text": "predict",
+              "explanation": "Neplatné."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Naučí scaler a transformuje train."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o2",
+              "text": "y_test.mean()",
+              "explanation": "Únik testových cieľov."
+            },
+            {
+              "id": "o1",
+              "text": "y_train.mean()",
+              "explanation": "Centruje cieľ na priemer nula."
+            },
+            {
+              "id": "o3",
+              "text": "X_train.mean()",
+              "explanation": "Priemer vstupov nie cieľa."
+            },
+            {
+              "id": "o4",
+              "text": "y_train.std()",
+              "explanation": "Odčíta odchýlku, nie priemer."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Centruje cieľ na priemer nula."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o4",
+              "text": "learning_curve",
+              "explanation": "Iný účel."
+            },
+            {
+              "id": "o3",
+              "text": "validation_curve",
+              "explanation": "Vracia skóre."
+            },
+            {
+              "id": "o1",
+              "text": "lasso_path",
+              "explanation": "Vráti alpha, koeficienty, dual gaps."
+            },
+            {
+              "id": "o2",
+              "text": "Lasso",
+              "explanation": "Konštruktor nemá tieto vstupné argumenty."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Vráti alpha, koeficienty, dual gaps."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o4",
+              "text": "cumsum",
+              "explanation": "Kumulatívny súčet."
+            },
+            {
+              "id": "o1",
+              "text": "logspace",
+              "explanation": "Logaritmická mriežka 100 až 0.001."
+            },
+            {
+              "id": "o2",
+              "text": "linspace",
+              "explanation": "Lineárne hodnoty 2 až −3."
+            },
+            {
+              "id": "o3",
+              "text": "arange",
+              "explanation": "Nesprávna interpretácia kroku."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Logaritmická mriežka 100 až 0.001."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o2",
+              "text": "<",
+              "explanation": "Vyberá skoro nulové."
+            },
+            {
+              "id": "o3",
+              "text": "==",
+              "explanation": "Iba presne hranica."
+            },
+            {
+              "id": "o1",
+              "text": ">",
+              "explanation": "Vyberá hodnoty mimo nulovej tolerancie."
+            },
+            {
+              "id": "o4",
+              "text": "<=",
+              "explanation": "Numerické nuly."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Vyberá hodnoty mimo nulovej tolerancie."
+        }
+      ],
+      "id": "w03-025"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "supplementary",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o opakovanom výbere alpha pri rôznych seedoch.",
+      "explanation": "Opakovanie CV odhaduje citlivosť výberu na rozdelenie, nie nezávislý finálny test.",
+      "options": [
+        {
+          "id": "o5",
+          "text": "Rozdielne best_alpha nutne znamenajú preklep v kóde.",
+          "explanation": "Nie je to dôkaz chyby."
+        },
+        {
+          "id": "o1",
+          "text": "Pri zmene random_state s shuffle=True sa môžu zmeniť foldy.",
+          "explanation": "Tým aj best_alpha."
+        },
+        {
+          "id": "o2",
+          "text": "Ak rôzne seedy vyberajú odlišné alpha, výber môže byť nestabilný.",
+          "explanation": "Najmä na malom datasete."
+        },
+        {
+          "id": "o3",
+          "text": "Najlepší seed sa má vybrať podľa testovej RMSE.",
+          "explanation": "To by skreslilo hodnotenie."
+        },
+        {
+          "id": "o4",
+          "text": "Je užitočné sledovať rozdelenie best_alpha aj validačnej RMSE.",
+          "explanation": "Hodnotí stabilitu nastavenia i výkonu."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-026"
+    },
+    {
+      "type": "code_multi",
+      "topic": "regularization",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o tréningu Elastic Net s rôznymi alpha.",
+      "explanation": "Elastic Net používa alpha a l1_ratio; zmena parametrov predpokladá nový fit.",
+      "code": "pipe = Pipeline([('scaler', StandardScaler()), ('reg', ElasticNet())])\ngrid = GridSearchCV(pipe, {'reg__alpha':[0.1,1,10], 'reg__l1_ratio':[0.2,0.8]}, cv=5, scoring='neg_root_mean_squared_error')\ngrid.fit(X_train, y_train)",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Pri uvedenej mriežke sa vyskúša 6 kombinácií.",
+          "explanation": "3×2."
+        },
+        {
+          "id": "o3",
+          "text": "Najlepšie parametre môžu byť vybrané pred zavolaním fit iba z vytvoreného GridSearchCV.",
+          "explanation": "Výsledky vzniknú až pri fit."
+        },
+        {
+          "id": "o5",
+          "text": "Best score je kladná RMSE, hoci scoring je neg_root_mean_squared_error.",
+          "explanation": "Skóre je záporná RMSE."
+        },
+        {
+          "id": "o1",
+          "text": "Parametre reg__alpha a reg__l1_ratio patria kroku reg.",
+          "explanation": "Pomenovaný krok Pipeline."
+        },
+        {
+          "id": "o2",
+          "text": "refit=True natrénuje najlepšiu konfiguráciu na všetkých dátach poskytnutých do fit.",
+          "explanation": "Po CV."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-027"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "final_evaluation",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ pravdivé tvrdenia o konečnom hodnotení.",
+      "explanation": "Baseline je referenčný model, nie automaticky univerzálna dolná hranica chyby.",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Testový výsledok zaručuje rovnakú chybu na všetkých budúcich dátach.",
+          "explanation": "Ide o odhad na jednej množine."
+        },
+        {
+          "id": "o5",
+          "text": "Zobrazená CV a test RMSE nie sú presne rovnaké.",
+          "explanation": "59,3 vs 55,7."
+        },
+        {
+          "id": "o2",
+          "text": "Testová RMSE môže byť nižšia než priemerná CV RMSE.",
+          "explanation": "V tomto prípade je."
+        },
+        {
+          "id": "o4",
+          "text": "Po teste treba doladiť alpha podľa najnižšej test RMSE.",
+          "explanation": "Zničilo by to nezávislosť testu."
+        },
+        {
+          "id": "o1",
+          "text": "Zvolený model na tomto teste prekonal baseline.",
+          "explanation": "55,7<72."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "bar",
+        "xLabel": "Hodnotenie",
+        "yLabel": "RMSE",
+        "x": [
+          "CV zvoleného modelu",
+          "Test zvoleného modelu",
+          "Test baseline"
+        ],
+        "series": [
+          {
+            "name": "RMSE",
+            "values": [
+              59.3,
+              55.7,
+              72.0
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w03-028"
+    },
+    {
+      "type": "short_answer",
+      "topic": "polynomial",
+      "difficulty": "hard",
+      "origin": "discord_inspired",
+      "prompt": "Diabetes má 442 vzoriek a 10 pôvodných príznakov. Urči rozmery po delení 80/20 a polynomickej expanzii.",
+      "explanation": "Počet monómov do stupňa d je C(n+d,d), bez konštanty odčítame 1.",
+      "code": "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2)\np = PolynomialFeatures(degree=3, include_bias=False)\nA = p.fit_transform(X_tr)\nB = p.transform(X_te)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "X_tr.shape",
+          "kind": "shape",
+          "expected": [
+            353,
+            10
+          ],
+          "explanation": "442−ceil(88,4)=353."
+        },
+        {
+          "id": "f2",
+          "label": "X_te.shape",
+          "kind": "shape",
+          "expected": [
+            89,
+            10
+          ],
+          "explanation": "ceil(442×0,2)=89."
+        },
+        {
+          "id": "f3",
+          "label": "A.shape",
+          "kind": "shape",
+          "expected": [
+            353,
+            285
+          ],
+          "explanation": "C(10+3,3)−1=285."
+        },
+        {
+          "id": "f4",
+          "label": "B.shape",
+          "kind": "shape",
+          "expected": [
+            89,
+            285
+          ],
+          "explanation": "Rovnaké polynomické príznaky."
+        }
+      ],
+      "id": "w03-029"
+    },
+    {
+      "type": "true_false",
+      "topic": "final_evaluation",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "clone(ridge_pipe) v sklearn prenesie naučené koeficienty a natrénované transformácie pôvodnej Pipeline.",
+      "explanation": "clone vytvára nový nenatrénovaný estimator s rovnakými hyperparametrami, nie naučenými atribútmi.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "clone vytvára nový nenatrénovaný estimator s rovnakými hyperparametrami, nie naučenými atribútmi."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "clone vytvára nový nenatrénovaný estimator s rovnakými hyperparametrami, nie naučenými atribútmi."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w03-030"
+    },
+    {
+      "type": "theory_single",
+      "topic": "validation_curve",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ktorý scorer je správny pre zápornú RMSE v scikit-learn?",
+      "explanation": "Sklearn maximalizuje skóre, preto používa neg_root_mean_squared_error.",
+      "options": [
+        {
+          "id": "o2",
+          "text": "neg_mean_squared_error",
+          "explanation": "Záporná MSE."
+        },
+        {
+          "id": "o4",
+          "text": "rmse",
+          "explanation": "Nie je štandardný názov scoreru."
+        },
+        {
+          "id": "o3",
+          "text": "root_mean_squared_error",
+          "explanation": "Nie je názov scoreru."
+        },
+        {
+          "id": "o1",
+          "text": "neg_root_mean_squared_error",
+          "explanation": "Záporná RMSE."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-031"
+    },
+    {
+      "type": "code_single",
+      "topic": "numpy_pandas",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo vypíše kód?",
+      "explanation": "Pri axis=1 priemerujeme v rámci riadka, potom argmin vráti index najnižšieho priemeru.",
+      "code": "a = np.array([[6,8],[2,4],[4,6]])\nprint(a.mean(axis=1).argmin())",
+      "options": [
+        {
+          "id": "o4",
+          "text": "2",
+          "explanation": "Tretí priemer je 5."
+        },
+        {
+          "id": "o2",
+          "text": "3",
+          "explanation": "Minimum priemerov, nie index."
+        },
+        {
+          "id": "o3",
+          "text": "0",
+          "explanation": "Prvý riadok má najvyšší priemer."
+        },
+        {
+          "id": "o1",
+          "text": "1",
+          "explanation": "Priemery 7, 3, 5, najnižší index 1."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-032"
+    },
+    {
+      "type": "code_fill",
+      "topic": "regularization",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň modely podľa úlohy: Ridge alpha=10, Lasso alpha=1 a Elastic Net s rovnakým alpha a pomerom 0.5.",
+      "explanation": "Rovnaké foldy, rozšírenie a škálovanie, odlišné modely.",
+      "code": "models = {\n    'OLS': LinearRegression(),\n    'Ridge': Ridge({{b1}}),\n    'Lasso': Lasso(alpha=1.0, {{b2}}),\n    'Elastic Net': ElasticNet(alpha=1.0, {{b3}}, max_iter=50000)\n}\nfor name, reg in models.items():\n    pipe = make_pipeline(PolynomialFeatures(degree=2, include_bias=False), StandardScaler(), {{b4}})\n    scores = cross_validate(pipe, {{b5}}, {{b6}}, cv=cv,\n        scoring='neg_root_mean_squared_error', return_train_score=True)",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o2",
+              "text": "C=10.0",
+              "explanation": "LogisticRegression parameter."
+            },
+            {
+              "id": "o3",
+              "text": "l1_ratio=10.0",
+              "explanation": "Ridge ho nemá."
+            },
+            {
+              "id": "o4",
+              "text": "lambda_=10.0",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o1",
+              "text": "alpha=10.0",
+              "explanation": "Ridge sila regularizácie."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Ridge sila regularizácie."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o1",
+              "text": "max_iter=50000",
+              "explanation": "Limit iterácií."
+            },
+            {
+              "id": "o2",
+              "text": "n_iter=50000",
+              "explanation": "Nesprávny názov."
+            },
+            {
+              "id": "o4",
+              "text": "n_estimators=50000",
+              "explanation": "Počet stromov."
+            },
+            {
+              "id": "o3",
+              "text": "max_iterations=50000",
+              "explanation": "Preklep."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Limit iterácií."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o2",
+              "text": "l1ratio=0.5",
+              "explanation": "Chýba podčiarka."
+            },
+            {
+              "id": "o4",
+              "text": "ratio=0.5",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o1",
+              "text": "l1_ratio=0.5",
+              "explanation": "Pomer L1/L2."
+            },
+            {
+              "id": "o3",
+              "text": "l1__ratio=0.5",
+              "explanation": "Nesprávny parameter."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Pomer L1/L2."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o3",
+              "text": "name",
+              "explanation": "Reťazec."
+            },
+            {
+              "id": "o4",
+              "text": "LinearRegression()",
+              "explanation": "Vždy by trénoval OLS."
+            },
+            {
+              "id": "o1",
+              "text": "reg",
+              "explanation": "Aktuálny model zo slovníka."
+            },
+            {
+              "id": "o2",
+              "text": "models",
+              "explanation": "Slovník nie estimator."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Aktuálny model zo slovníka."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o3",
+              "text": "y_train",
+              "explanation": "Ciele ako vstup."
+            },
+            {
+              "id": "o1",
+              "text": "X_train",
+              "explanation": "CV iba na train."
+            },
+            {
+              "id": "o2",
+              "text": "X_test",
+              "explanation": "Odložený test."
+            },
+            {
+              "id": "o4",
+              "text": "X",
+              "explanation": "Zahŕňa odložený test."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "CV iba na train."
+        },
+        {
+          "id": "b6",
+          "options": [
+            {
+              "id": "o1",
+              "text": "y_train",
+              "explanation": "Zodpovedajúce ciele."
+            },
+            {
+              "id": "o4",
+              "text": "y_pred",
+              "explanation": "Predikcie."
+            },
+            {
+              "id": "o3",
+              "text": "X_train",
+              "explanation": "Vstupy."
+            },
+            {
+              "id": "o2",
+              "text": "y_test",
+              "explanation": "Nesprávna množina."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Zodpovedajúce ciele."
+        }
+      ],
+      "id": "w03-033"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "coefficients",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o interpretácii koeficientov.",
+      "explanation": "Porovnávanie koeficientov vyžaduje rovnaké predspracovanie a mierku; intercept je samostatný.",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Veľký koeficient vždy dokazuje kauzálnu dôležitosť.",
+          "explanation": "Korelácia a škála komplikujú interpretáciu."
+        },
+        {
+          "id": "o2",
+          "text": "Ridge typicky zmenšuje koeficienty bez zámerného nulovania.",
+          "explanation": "L2 nie je selektor založený na sparsity."
+        },
+        {
+          "id": "o4",
+          "text": "Pri redundantných polynomických členoch môžu byť jednotlivé koeficienty nestabilné.",
+          "explanation": "Viaceré kombinácie vysvetlia podobný signál."
+        },
+        {
+          "id": "o5",
+          "text": "Intercept treba automaticky pripočítať do normy coef_.",
+          "explanation": "V cvičení sa vyhodnocuje samostatne."
+        },
+        {
+          "id": "o1",
+          "text": "Lasso môže nastaviť koeficient presne na nulu.",
+          "explanation": "L1 penalizácia podporuje riedkosť."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-034"
+    },
+    {
+      "type": "true_false",
+      "topic": "regularization",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ridge(alpha=10) a Lasso(alpha=10) používajú matematicky ekvivalentnú silu penalizácie.",
+      "explanation": "Účelové funkcie, typy penalizácie a škálovanie loss sa líšia; rovnaká alpha nie je rovnaká penalizácia.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Účelové funkcie, typy penalizácie a škálovanie loss sa líšia; rovnaká alpha nie je rovnaká penalizácia."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Účelové funkcie, typy penalizácie a škálovanie loss sa líšia; rovnaká alpha nie je rovnaká penalizácia."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w03-035"
+    },
+    {
+      "type": "short_answer",
+      "topic": "polynomial",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Vypočítaj počet výstupných príznakov pri 4 vstupných príznakoch. Všetky transformácie sú fitované na dostatočnom počte riadkov.",
+      "explanation": "interaction_only vynecháva mocniny jednotlivých vstupov.",
+      "code": "p1 = PolynomialFeatures(degree=2, include_bias=True)\np2 = PolynomialFeatures(degree=2, include_bias=False)\np3 = PolynomialFeatures(degree=2, interaction_only=True, include_bias=False)\np4 = PolynomialFeatures(degree=3, include_bias=False)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "p1.n_output_features_",
+          "kind": "integer",
+          "expected": 15,
+          "explanation": "C(6,2)=15."
+        },
+        {
+          "id": "f2",
+          "label": "p2.n_output_features_",
+          "kind": "integer",
+          "expected": 14,
+          "explanation": "15−1."
+        },
+        {
+          "id": "f3",
+          "label": "p3.n_output_features_",
+          "kind": "integer",
+          "expected": 10,
+          "explanation": "4 lineárne + C(4,2)=6 interakcií."
+        },
+        {
+          "id": "f4",
+          "label": "p4.n_output_features_",
+          "kind": "integer",
+          "expected": 34,
+          "explanation": "C(7,3)−1=34."
+        }
+      ],
+      "id": "w03-036"
+    },
+    {
+      "type": "code_multi",
+      "topic": "bootstrap",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o generovaní kópií.",
+      "explanation": "Dve kópie s nezávislým malým šumom vytvárajú silne korelované príznaky.",
+      "code": "noise_std = 0.05 * X_train['bmi'].std(ddof=0)\nX_corr = X_train.copy()\nX_corr['bmi_copy_1'] = X_corr['bmi'] + rng.normal(0, noise_std, len(X_corr))\nX_corr['bmi_copy_2'] = X_corr['bmi'] + rng.normal(0, noise_std, len(X_corr))",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Pridaním kópií sa zvýši počet vzoriek o dva.",
+          "explanation": "Pribudnú stĺpce."
+        },
+        {
+          "id": "o2",
+          "text": "ddof=0 určuje výpočet populačnej smerodajnej odchýlky.",
+          "explanation": "Deliteľ N."
+        },
+        {
+          "id": "o1",
+          "text": "Každý nový stĺpec má rovnaký počet riadkov ako bmi.",
+          "explanation": "size=len(X_corr)."
+        },
+        {
+          "id": "o5",
+          "text": "Kópie sa musia vytvárať znova na každom bootstrape.",
+          "explanation": "V úlohe sa vytvárajú raz pred bootstrapovaním."
+        },
+        {
+          "id": "o4",
+          "text": "Nezávislé volania rng.normal vytvárajú odlišné šumy.",
+          "explanation": "Používajú ďalšie hodnoty generátora."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-037"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "validation_curve",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia o priemernej RMSE a SD medzi foldmi.",
+      "explanation": "Pásma ukazujú variabilitu foldov, nie intervaly spoľahlivosti.",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Prekrytie pásiem automaticky dokazuje neexistenciu rozdielu medzi modelmi.",
+          "explanation": "SD pásma nie sú test významnosti."
+        },
+        {
+          "id": "o4",
+          "text": "Pri alpha=100 je SD 3.",
+          "explanation": "68−65=3."
+        },
+        {
+          "id": "o5",
+          "text": "Pásma sú vždy 95 % intervaly spoľahlivosti.",
+          "explanation": "Sú ± jednej SD."
+        },
+        {
+          "id": "o1",
+          "text": "Pri alpha=1 je najnižšia priemerná RMSE.",
+          "explanation": "Pri 10 je 60, pri 1 je 62."
+        },
+        {
+          "id": "o2",
+          "text": "Pri alpha=10 je SD 5.",
+          "explanation": "65−60=5."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "chart": {
+        "kind": "line",
+        "xLabel": "alpha (log kroky)",
+        "yLabel": "RMSE",
+        "x": [
+          "0.1",
+          "1",
+          "10",
+          "100"
+        ],
+        "series": [
+          {
+            "name": "Mean validation RMSE",
+            "values": [
+              70,
+              62,
+              60,
+              65
+            ]
+          },
+          {
+            "name": "Mean + SD",
+            "values": [
+              76,
+              67,
+              65,
+              68
+            ]
+          },
+          {
+            "name": "Mean - SD",
+            "values": [
+              64,
+              57,
+              55,
+              62
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w03-038"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "regularization_path",
+      "difficulty": "hard",
+      "origin": "discord_inspired",
+      "prompt": "Označ pravdivé tvrdenia o Ridge path v porovnaní s Lasso path.",
+      "explanation": "Ridge cesta ukazuje vývoj L2-regulovaných koeficientov; jednotlivé koeficienty nemusia byť monotónne.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Ridge typicky zmenšuje celkovú L2 normu pri rastúcej alpha.",
+          "explanation": "Silnejšia penalizácia obmedzí normu."
+        },
+        {
+          "id": "o3",
+          "text": "Z koeficientovej cesty bez validačných chýb nevieme určiť najlepšiu alpha.",
+          "explanation": "Potrebujeme hodnotenie."
+        },
+        {
+          "id": "o4",
+          "text": "Každý jednotlivý koeficient Ridge musí monotónne klesať v absolútnej hodnote.",
+          "explanation": "Pri korelovaných príznakoch nemusí."
+        },
+        {
+          "id": "o5",
+          "text": "Osa alpha môže byť v grafe otočená.",
+          "explanation": "Treba čítať labely a hodnoty."
+        },
+        {
+          "id": "o2",
+          "text": "L2 penalizácia zámerne vytvára riedke modely rovnako ako L1.",
+          "explanation": "Ridge spravidla nenuluje."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "id": "w03-039"
+    },
+    {
+      "type": "code_single",
+      "topic": "metrics",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo vypíše tento kód?",
+      "explanation": "Konštantná baseline používa priemer y_train, teda 4.",
+      "code": "y_train = np.array([2,4,6])\ny_test = np.array([8,10])\nbaseline = np.full(len(y_test), y_train.mean())\nprint(baseline[0])",
+      "options": [
+        {
+          "id": "o3",
+          "text": "5.0",
+          "explanation": "Nesprávny priemer."
+        },
+        {
+          "id": "o2",
+          "text": "3.0",
+          "explanation": "Nie je priemer train."
+        },
+        {
+          "id": "o1",
+          "text": "4.0",
+          "explanation": "np.full opakuje priemer train."
+        },
+        {
+          "id": "o4",
+          "text": "2.0",
+          "explanation": "Prvý cieľ, nie priemer."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-040"
+    },
+    {
+      "type": "code_fill",
+      "topic": "regularization_path",
+      "difficulty": "hard",
+      "origin": "discord_inspired",
+      "prompt": "Doplň vlastnú Ridge path na štandardizovaných pôvodných príznakoch. Pre každé alpha ulož vektor koeficientov.",
+      "explanation": "Doplnková Ridge cesta analogická Lasso path; W má jeden riadok na príznak.",
+      "code": "X_scaled = StandardScaler().{{b1}}(X_train)\nalpha_grid = np.logspace(-3, 3, 7)\npaths = []\nfor a in alpha_grid:\n    reg = Ridge({{b2}})\n    reg.{{b3}}(X_scaled, y_train)\n    paths.append(reg.{{b4}})\nW = np.asarray(paths).{{b5}}",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o1",
+              "text": "fit_transform",
+              "explanation": "Naučí sa z tréningu."
+            },
+            {
+              "id": "o3",
+              "text": "fit",
+              "explanation": "Vracia objekt."
+            },
+            {
+              "id": "o4",
+              "text": "predict",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o2",
+              "text": "transform",
+              "explanation": "Nenaučený scaler."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Naučí sa z tréningu."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o1",
+              "text": "alpha=a",
+              "explanation": "Aktuálna sila penalizácie."
+            },
+            {
+              "id": "o2",
+              "text": "C=a",
+              "explanation": "Ridge nemá C."
+            },
+            {
+              "id": "o3",
+              "text": "lambda_=a",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o4",
+              "text": "l1_ratio=a",
+              "explanation": "ElasticNet parameter."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Aktuálna sila penalizácie."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o3",
+              "text": "transform",
+              "explanation": "Nie je transformer."
+            },
+            {
+              "id": "o4",
+              "text": "score",
+              "explanation": "Netrenuje."
+            },
+            {
+              "id": "o2",
+              "text": "predict",
+              "explanation": "Nenatrénovaný model."
+            },
+            {
+              "id": "o1",
+              "text": "fit",
+              "explanation": "Trénuje regresor."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Trénuje regresor."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o3",
+              "text": "coef",
+              "explanation": "Chýba podčiarka."
+            },
+            {
+              "id": "o1",
+              "text": "coef_",
+              "explanation": "Vektor koeficientov."
+            },
+            {
+              "id": "o4",
+              "text": "feature_importances_",
+              "explanation": "Stromová dôležitosť."
+            },
+            {
+              "id": "o2",
+              "text": "intercept_",
+              "explanation": "Skalár."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Vektor koeficientov."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o3",
+              "text": "sum()",
+              "explanation": "Skalár."
+            },
+            {
+              "id": "o1",
+              "text": "T",
+              "explanation": "Transponuje na (features, alphas)."
+            },
+            {
+              "id": "o4",
+              "text": "mean()",
+              "explanation": "Skalár."
+            },
+            {
+              "id": "o2",
+              "text": "flatten()",
+              "explanation": "Stratí dve osi."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Transponuje na (features, alphas)."
+        }
+      ],
+      "id": "w03-041"
+    },
+    {
+      "type": "theory_single",
+      "topic": "regularization_path",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo vyjadruje os y v regularizačnej ceste Lasso?",
+      "explanation": "Každá krivka predstavuje koeficient príznaku, os x je alpha.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Počet vzoriek.",
+          "explanation": "Nie je learning curve."
+        },
+        {
+          "id": "o2",
+          "text": "Validačnú RMSE.",
+          "explanation": "To je validation curve."
+        },
+        {
+          "id": "o1",
+          "text": "Hodnotu koeficientu konkrétneho príznaku.",
+          "explanation": "Podpísané hodnoty."
+        },
+        {
+          "id": "o3",
+          "text": "Kumulatívny rozptyl.",
+          "explanation": "PCA graf."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-042"
+    },
+    {
+      "type": "short_answer",
+      "topic": "coefficients",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Vypočítaj charakteristiky koeficientov; intercept=7 sa nemá zahrnúť.",
+      "explanation": "Numerická nula sa posudzuje toleranciou.",
+      "code": "w = np.array([-3.0, 4.0, 0.0, 1e-12])\nn_zero = np.isclose(w, 0, atol=1e-10, rtol=0).sum()",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "n_zero",
+          "kind": "integer",
+          "expected": 2,
+          "explanation": "0 a 1e-12 sú v tolerancii."
+        },
+        {
+          "id": "f2",
+          "label": "L2 norma",
+          "kind": "number",
+          "expected": 5.0,
+          "explanation": "sqrt(9+16+zanedbateľné).",
+          "tolerance": 1e-06
+        },
+        {
+          "id": "f3",
+          "label": "max_abs",
+          "kind": "number",
+          "expected": 4.0,
+          "explanation": "Najväčšia absolútna hodnota je 4.",
+          "tolerance": 1e-06
+        },
+        {
+          "id": "f4",
+          "label": "Počet všetkých koeficientov",
+          "kind": "integer",
+          "expected": 4,
+          "explanation": "Intercept nie je súčasťou w."
+        }
+      ],
+      "id": "w03-043"
+    },
+    {
+      "type": "true_false",
+      "topic": "coefficients",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ridge zaručuje, že žiadny koeficient nikdy nebude presne nulový.",
+      "explanation": "Ridge nepodporuje sparsitu ako Lasso, ale nulové koeficienty môžu vzniknúť napríklad symetriou alebo nulovým signálom.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Ridge nepodporuje sparsitu ako Lasso, ale nulové koeficienty môžu vzniknúť napríklad symetriou alebo nulovým signálom."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Ridge nepodporuje sparsitu ako Lasso, ale nulové koeficienty môžu vzniknúť napríklad symetriou alebo nulovým signálom."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w03-044"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "regularization",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia o porovnaní modelov s pevnými hyperparametrami.",
+      "explanation": "Porovnaj validačné chyby aj medzeru, nie všeobecnú prevahu metód.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Elastic Net má najmenšiu zobrazenú medzeru.",
+          "explanation": "61−48=13, ostatné sú 62,18,14."
+        },
+        {
+          "id": "o3",
+          "text": "Graf dokazuje, že Lasso je vždy najlepší algoritmus.",
+          "explanation": "Len konkrétne nastavenia."
+        },
+        {
+          "id": "o2",
+          "text": "OLS má najnižšiu train chybu a najvyššiu val chybu.",
+          "explanation": "32 a 94."
+        },
+        {
+          "id": "o5",
+          "text": "Z grafu poznáme presný počet nulových koeficientov.",
+          "explanation": "Chýbajú údaje o koeficientoch."
+        },
+        {
+          "id": "o1",
+          "text": "Ridge má najnižšiu validačnú RMSE.",
+          "explanation": "Lasso má 60, Ridge 62."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "chart": {
+        "kind": "bar",
+        "xLabel": "Model",
+        "yLabel": "RMSE",
+        "x": [
+          "OLS",
+          "Ridge",
+          "Lasso",
+          "Elastic Net"
+        ],
+        "series": [
+          {
+            "name": "Train RMSE",
+            "values": [
+              32,
+              44,
+              46,
+              48
+            ]
+          },
+          {
+            "name": "Val RMSE",
+            "values": [
+              94,
+              62,
+              60,
+              61
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w03-045"
+    },
+    {
+      "type": "code_multi",
+      "topic": "coefficients",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia.",
+      "explanation": "np.argsort na absolútnych hodnotách vyberá veľkosť, nie znamienko.",
+      "code": "w = np.array([-9, 2, 5, -1])\ntop = np.argsort(np.abs(w))[-2:]",
+      "options": [
+        {
+          "id": "o5",
+          "text": "Výber podľa abs zahŕňa iba kladné koeficienty.",
+          "explanation": "Záporné môžu byť veľké."
+        },
+        {
+          "id": "o2",
+          "text": "w[top] obsahuje −9 a 5.",
+          "explanation": "Indexy 2 a 0 v poradí abs vzostupne."
+        },
+        {
+          "id": "o3",
+          "text": "np.abs(w).argmax() vráti 9.",
+          "explanation": "Vráti index 0."
+        },
+        {
+          "id": "o1",
+          "text": "top bude obsahovať indexy 1 a 3.",
+          "explanation": "Najväčšie abs sú 9 a 5 na indexoch 0 a 2."
+        },
+        {
+          "id": "o4",
+          "text": "np.abs(w).max() vráti 9.",
+          "explanation": "Maximum hodnoty."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "id": "w03-046"
+    },
+    {
+      "type": "theory_single",
+      "topic": "supplementary",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ktorý postup umožní vybrať alpha a l1_ratio Elastic Net súčasne?",
+      "explanation": "GridSearchCV skúša kartézsky súčin možností oboch parametrov.",
+      "options": [
+        {
+          "id": "o3",
+          "text": "fit na testovacej množine.",
+          "explanation": "Únik dát."
+        },
+        {
+          "id": "o1",
+          "text": "GridSearchCV s param_grid pre oba parametre.",
+          "explanation": "Vyhodnotí kombinácie."
+        },
+        {
+          "id": "o4",
+          "text": "lasso_path",
+          "explanation": "Rieši Lasso, nie súčasné ladenie Elastic Net."
+        },
+        {
+          "id": "o2",
+          "text": "validation_curve s param_name obsahujúcim zoznam dvoch parametrov.",
+          "explanation": "Táto funkcia mení jeden parameter."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-047"
+    },
+    {
+      "type": "code_fill",
+      "topic": "validation_curve",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň validačnú krivku a výber najlepšej alpha. Pipeline má pomenovaný krok ridge.",
+      "explanation": "validation_curve vracia matice (počet alpha, počet foldov).",
+      "code": "alpha_grid = np.logspace(-4, 4, 30)\ntrain_scores, val_scores = validation_curve(ridge_pipe, X_train, y_train,\n    param_name={{b1}}, param_range={{b2}}, cv=cv, scoring={{b3}})\nval_rmse = {{b4}}val_scores\nval_mean = val_rmse.mean(axis={{b5}})\nbest_idx = np.{{b6}}(val_mean)\nbest_alpha = alpha_grid[best_idx]",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o3",
+              "text": "\"reg__alpha\"",
+              "explanation": "Iný názov kroku."
+            },
+            {
+              "id": "o2",
+              "text": "\"ridge_alpha\"",
+              "explanation": "Chýba podčiarka."
+            },
+            {
+              "id": "o1",
+              "text": "\"ridge__alpha\"",
+              "explanation": "Dve podčiarky, názov kroku ridge."
+            },
+            {
+              "id": "o4",
+              "text": "\"alpha\"",
+              "explanation": "Nie parameter Pipeline."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Dve podčiarky, názov kroku ridge."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o1",
+              "text": "alpha_grid",
+              "explanation": "Zoznam hodnôt na vyhodnotenie."
+            },
+            {
+              "id": "o4",
+              "text": "cv",
+              "explanation": "CV splitter."
+            },
+            {
+              "id": "o2",
+              "text": "best_alpha",
+              "explanation": "Ešte nepoznáme."
+            },
+            {
+              "id": "o3",
+              "text": "30",
+              "explanation": "Nie pole hodnôt."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Zoznam hodnôt na vyhodnotenie."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o4",
+              "text": "\"r2\"",
+              "explanation": "Iná metrika."
+            },
+            {
+              "id": "o3",
+              "text": "\"accuracy\"",
+              "explanation": "Klasifikácia."
+            },
+            {
+              "id": "o1",
+              "text": "\"neg_root_mean_squared_error\"",
+              "explanation": "Po zmene znamienka RMSE."
+            },
+            {
+              "id": "o2",
+              "text": "\"neg_mean_squared_error\"",
+              "explanation": "MSE."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Po zmene znamienka RMSE."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o2",
+              "text": "+",
+              "explanation": "Záporná chyba."
+            },
+            {
+              "id": "o1",
+              "text": "-",
+              "explanation": "Prevedie skóre na kladnú chybu."
+            },
+            {
+              "id": "o3",
+              "text": "2*",
+              "explanation": "Nesprávna mierka."
+            },
+            {
+              "id": "o4",
+              "text": "0*",
+              "explanation": "Vynuluje všetko."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Prevedie skóre na kladnú chybu."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o3",
+              "text": "2",
+              "explanation": "Pole je 2D."
+            },
+            {
+              "id": "o4",
+              "text": "-2",
+              "explanation": "Zodpovedá axis=0."
+            },
+            {
+              "id": "o2",
+              "text": "0",
+              "explanation": "Priemer cez alpha pre každý fold."
+            },
+            {
+              "id": "o1",
+              "text": "1",
+              "explanation": "Priemer cez foldy pre každú alpha."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Priemer cez foldy pre každú alpha."
+        },
+        {
+          "id": "b6",
+          "options": [
+            {
+              "id": "o2",
+              "text": "argmax",
+              "explanation": "Index najvyššej chyby."
+            },
+            {
+              "id": "o1",
+              "text": "argmin",
+              "explanation": "Index najnižšej RMSE."
+            },
+            {
+              "id": "o3",
+              "text": "min",
+              "explanation": "Hodnota namiesto indexu."
+            },
+            {
+              "id": "o4",
+              "text": "max",
+              "explanation": "Najvyššia hodnota."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Index najnižšej RMSE."
+        }
+      ],
+      "id": "w03-048"
+    },
+    {
+      "type": "code_multi",
+      "topic": "polynomial",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia.",
+      "explanation": "PolynomialFeatures vytvára monómy aj interakcie, neodstraňuje vzorky.",
+      "code": "# X ma 2 priznakove stlpce\nZ = PolynomialFeatures(degree=2, include_bias=False).fit_transform(X)",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Obsahuje x1*x2.",
+          "explanation": "Interakcia stupňa 2."
+        },
+        {
+          "id": "o1",
+          "text": "Z obsahuje presne dva stĺpce.",
+          "explanation": "Obsahuje 5 stĺpcov."
+        },
+        {
+          "id": "o5",
+          "text": "Obsahuje x1**3.",
+          "explanation": "Stupeň 3 presahuje degree=2."
+        },
+        {
+          "id": "o3",
+          "text": "Obsahuje stĺpec jednotiek.",
+          "explanation": "include_bias=False."
+        },
+        {
+          "id": "o4",
+          "text": "Počet riadkov je rovnaký ako pri X.",
+          "explanation": "Transformácia nemení vzorky."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "id": "w03-049"
+    },
+    {
+      "type": "theory_single",
+      "topic": "polynomial",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Koľko stĺpcov vytvorí degree=3 a include_bias=True pri dvoch vstupoch?",
+      "explanation": "C(2+3,3)=10 monómov vrátane konštanty.",
+      "options": [
+        {
+          "id": "o2",
+          "text": "9",
+          "explanation": "Bez konštanty."
+        },
+        {
+          "id": "o1",
+          "text": "10",
+          "explanation": "Konštanta, 2 lineárne, 3 kvadratické a 4 kubické."
+        },
+        {
+          "id": "o3",
+          "text": "6",
+          "explanation": "Degree=2 s bias."
+        },
+        {
+          "id": "o4",
+          "text": "8",
+          "explanation": "Nesprávne počítanie mocnín."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-050"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "supplementary",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ pravdivé tvrdenia o learning curve.",
+      "explanation": "Learning curve hodnotí správanie modelu pri rastúcom tréningu.",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Pri 300 vzorkách má silná regularizácia menšiu medzeru.",
+          "explanation": "76−73=3 vs 65−34=31."
+        },
+        {
+          "id": "o3",
+          "text": "Silná regularizácia má pri 300 nižšiu val chybu.",
+          "explanation": "76 je viac než 65."
+        },
+        {
+          "id": "o4",
+          "text": "Ďalšie dáta môžu potenciálne pomôcť modelu so slabou regularizáciou.",
+          "explanation": "Val krivka stále klesá; nejde o záruku."
+        },
+        {
+          "id": "o5",
+          "text": "Z grafu možno presne určiť výsledok pri 1000 vzorkách.",
+          "explanation": "Mimo zobrazeného rozsahu."
+        },
+        {
+          "id": "o1",
+          "text": "Pri slabej regularizácii val chyba v zobrazenom rozsahu klesá.",
+          "explanation": "110→65."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "line",
+        "xLabel": "Počet train vzoriek",
+        "yLabel": "RMSE",
+        "x": [
+          "50",
+          "100",
+          "200",
+          "300"
+        ],
+        "series": [
+          {
+            "name": "Train RMSE, slabá reg.",
+            "values": [
+              12,
+              18,
+              27,
+              34
+            ]
+          },
+          {
+            "name": "Val RMSE, slabá reg.",
+            "values": [
+              110,
+              90,
+              75,
+              65
+            ]
+          },
+          {
+            "name": "Train RMSE, silná reg.",
+            "values": [
+              70,
+              71,
+              72,
+              73
+            ]
+          },
+          {
+            "name": "Val RMSE, silná reg.",
+            "values": [
+              78,
+              77,
+              76,
+              76
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w03-051"
+    },
+    {
+      "type": "true_false",
+      "topic": "regularization_path",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "V Lasso path grafe s klesajúcou alpha zľava doprava je vpravo silnejšia regularizácia.",
+      "explanation": "Vyššia alpha znamená silnejšiu penalizáciu, takže pri klesajúcej osi doprava slabne.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Vyššia alpha znamená silnejšiu penalizáciu, takže pri klesajúcej osi doprava slabne."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Vyššia alpha znamená silnejšiu penalizáciu, takže pri klesajúcej osi doprava slabne."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w03-052"
+    },
+    {
+      "type": "code_single",
+      "topic": "coefficients",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo vypíše tento kód?",
+      "explanation": "Pri atol=1e-10 považujeme malé absolútne hodnoty za nuly.",
+      "code": "w = np.array([0, -1e-11, 1e-8, -0.5])\nprint(np.isclose(w, 0, atol=1e-10, rtol=0).sum())",
+      "options": [
+        {
+          "id": "o4",
+          "text": "4",
+          "explanation": "−0.5 nie je nula."
+        },
+        {
+          "id": "o2",
+          "text": "1",
+          "explanation": "Iba presná nula, ignoruje toleranciu."
+        },
+        {
+          "id": "o3",
+          "text": "3",
+          "explanation": "1e-8 už nie je v tolerancii."
+        },
+        {
+          "id": "o1",
+          "text": "2",
+          "explanation": "0 a −1e-11 sú numerické nuly."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-053"
+    },
+    {
+      "type": "short_answer",
+      "topic": "polynomial",
+      "difficulty": "hard",
+      "origin": "discord_inspired",
+      "prompt": "Pôvodné X má 120 riadkov a 3 príznaky. Pri degree=2 porovnaj bežnú expanziu a interaction_only.",
+      "explanation": "Počet príznakov závisí od počtu vstupov a pravidiel expanzie.",
+      "code": "p = PolynomialFeatures(degree=2, include_bias=False)\nq = PolynomialFeatures(degree=2, include_bias=False, interaction_only=True)\nA = p.fit_transform(X)\nB = q.fit_transform(X)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "A.shape",
+          "kind": "shape",
+          "expected": [
+            120,
+            9
+          ],
+          "explanation": "3 lineárne + 3 štvorce + 3 interakcie."
+        },
+        {
+          "id": "f2",
+          "label": "B.shape",
+          "kind": "shape",
+          "expected": [
+            120,
+            6
+          ],
+          "explanation": "3 lineárne + 3 interakcie."
+        },
+        {
+          "id": "f3",
+          "label": "Počet výstupných stĺpcov pri degree=3, include_bias=True",
+          "kind": "integer",
+          "expected": 20,
+          "explanation": "C(6,3)=20."
+        },
+        {
+          "id": "f4",
+          "label": "Počet vzoriek po štandardizácii A",
+          "kind": "integer",
+          "expected": 120,
+          "explanation": "Scaler nemení počet riadkov."
+        }
+      ],
+      "id": "w03-054"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "metrics",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o regresných metrikách.",
+      "explanation": "RMSE a MAE merajú chybu, R² porovnáva reziduálny súčet štvorcov s rozptylom cieľov.",
+      "options": [
+        {
+          "id": "o5",
+          "text": "Najlepšia RMSE je 1.",
+          "explanation": "Najlepšia je 0."
+        },
+        {
+          "id": "o4",
+          "text": "Pri rovnakých vzorkách RMSE >= MAE.",
+          "explanation": "Kvadratický priemer je aspoň aritmetický priemer absolútnych chýb."
+        },
+        {
+          "id": "o1",
+          "text": "RMSE výraznejšie penalizuje veľké chyby než MAE.",
+          "explanation": "Chyby sa umocňujú."
+        },
+        {
+          "id": "o2",
+          "text": "RMSE a MAE majú rovnaké jednotky ako y.",
+          "explanation": "RMSE obsahuje odmocninu."
+        },
+        {
+          "id": "o3",
+          "text": "R² musí byť medzi 0 a 1.",
+          "explanation": "Môže byť záporné."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-055"
+    },
+    {
+      "type": "code_fill",
+      "topic": "final_evaluation",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň finálne vyhodnotenie vybraného Ridge. Pipeline má krok ridge.",
+      "explanation": "clone zachová pôvodnú konfiguráciu bez naučených parametrov; test sa použije až po výbere.",
+      "code": "final_model = clone(ridge_pipe).set_params({{b1}}=best_alpha)\nfinal_model.{{b2}}({{b3}}, y_train)\ny_pred = final_model.{{b4}}(X_test)\nrmse = root_mean_squared_error({{b5}}, y_pred)\nmae = mean_absolute_error(y_test, y_pred)\nr2 = {{b6}}(y_test, y_pred)",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o3",
+              "text": "alpha",
+              "explanation": "Názov kroku chýba."
+            },
+            {
+              "id": "o4",
+              "text": "reg__alpha",
+              "explanation": "Iný krok."
+            },
+            {
+              "id": "o1",
+              "text": "ridge__alpha",
+              "explanation": "Správny názov kroku a parametra."
+            },
+            {
+              "id": "o2",
+              "text": "ridge_alpha",
+              "explanation": "Jedna podčiarka."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Správny názov kroku a parametra."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o1",
+              "text": "fit",
+              "explanation": "Natrénovanie finálneho modelu."
+            },
+            {
+              "id": "o2",
+              "text": "predict",
+              "explanation": "Nie trénovanie."
+            },
+            {
+              "id": "o3",
+              "text": "transform",
+              "explanation": "Regresor nie transformer."
+            },
+            {
+              "id": "o4",
+              "text": "score",
+              "explanation": "Netrenuje."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Natrénovanie finálneho modelu."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o2",
+              "text": "X_test",
+              "explanation": "Test nesmie fitovať model."
+            },
+            {
+              "id": "o1",
+              "text": "X_train",
+              "explanation": "Celý tréning."
+            },
+            {
+              "id": "o3",
+              "text": "y_test",
+              "explanation": "Nesprávne vstupy."
+            },
+            {
+              "id": "o4",
+              "text": "X",
+              "explanation": "Vrátane testu."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Celý tréning."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o3",
+              "text": "fit_transform",
+              "explanation": "Nie predikcia."
+            },
+            {
+              "id": "o4",
+              "text": "fit",
+              "explanation": "Preučenie na teste."
+            },
+            {
+              "id": "o1",
+              "text": "predict",
+              "explanation": "Predikcia regresnej hodnoty."
+            },
+            {
+              "id": "o2",
+              "text": "predict_proba",
+              "explanation": "Regresia nie klasifikácia."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Predikcia regresnej hodnoty."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o4",
+              "text": "y_pred",
+              "explanation": "Chyba predikcie voči sebe."
+            },
+            {
+              "id": "o1",
+              "text": "y_test",
+              "explanation": "Skutočné testové ciele."
+            },
+            {
+              "id": "o3",
+              "text": "X_test",
+              "explanation": "Vstupy."
+            },
+            {
+              "id": "o2",
+              "text": "y_train",
+              "explanation": "Nesprávna množina."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Skutočné testové ciele."
+        },
+        {
+          "id": "b6",
+          "options": [
+            {
+              "id": "o3",
+              "text": "roc_auc_score",
+              "explanation": "Klasifikačné poradie."
+            },
+            {
+              "id": "o1",
+              "text": "r2_score",
+              "explanation": "Koeficient determinácie."
+            },
+            {
+              "id": "o2",
+              "text": "accuracy_score",
+              "explanation": "Klasifikačná metrika."
+            },
+            {
+              "id": "o4",
+              "text": "r2",
+              "explanation": "Nie názov metriky."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Koeficient determinácie."
+        }
+      ],
+      "id": "w03-056"
+    },
+    {
+      "type": "code_single",
+      "topic": "regularization_path",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Pri akej alpha príznak prvýkrát vstúpi do modelu na zobrazenej mriežke?",
+      "explanation": "Prvý True je na indexe 2, alpha=1.",
+      "code": "alphas = np.array([100, 10, 1, 0.1])\nw = np.array([0, 0, -2, -4])\nprint(alphas[(np.abs(w) > 1e-10).argmax()])",
+      "options": [
+        {
+          "id": "o4",
+          "text": "10",
+          "explanation": "Koeficient je nula."
+        },
+        {
+          "id": "o1",
+          "text": "1",
+          "explanation": "Prvá absolútna hodnota nad toleranciou je −2."
+        },
+        {
+          "id": "o2",
+          "text": "100",
+          "explanation": "Koeficient je nula."
+        },
+        {
+          "id": "o3",
+          "text": "0.1",
+          "explanation": "Neskorší krok."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-057"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "validation_curve",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o validačnej krivke.",
+      "explanation": "Validation curve mení hyperparameter, learning curve mení veľkosť tréningu.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Rovnaké foldy umožňujú párové porovnanie.",
+          "explanation": "Porovnávame výsledky na rovnakých dátach."
+        },
+        {
+          "id": "o2",
+          "text": "Pásmo ± SD medzi foldmi nie je automaticky interval spoľahlivosti.",
+          "explanation": "Ide o variabilitu skóre."
+        },
+        {
+          "id": "o3",
+          "text": "Train RMSE je správne jediné kritérium na výber alpha.",
+          "explanation": "Podporovalo by overfit."
+        },
+        {
+          "id": "o5",
+          "text": "Validačná krivka potrebuje opakované používanie odloženého testu.",
+          "explanation": "Test ostáva nedotknutý."
+        },
+        {
+          "id": "o1",
+          "text": "Najlepšie alpha vyberáme podľa validačnej chyby.",
+          "explanation": "Hodnotenie na foldoch."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-058"
+    },
+    {
+      "type": "true_false",
+      "topic": "overfitting",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Nízka trénovacia RMSE sama osebe dokazuje nízku chybu na nových dátach.",
+      "explanation": "Trénovacia chyba môže byť veľmi nízka aj pri pretrénovanom modeli.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Trénovacia chyba môže byť veľmi nízka aj pri pretrénovanom modeli."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Trénovacia chyba môže byť veľmi nízka aj pri pretrénovanom modeli."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w03-059"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "bootstrap",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia o frekvencii výberu z 50 bootstrapov.",
+      "explanation": "Frekvencie príznakov sa nesčítavajú ako vzájomne sa vylučujúce udalosti.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "bmi_copy_1 má najnižší počet výberov.",
+          "explanation": "18."
+        },
+        {
+          "id": "o3",
+          "text": "Súčet frekvencií musí byť presne 1.",
+          "explanation": "V jednom behu môže byť vybraných viac príznakov."
+        },
+        {
+          "id": "o1",
+          "text": "bmi bol vybraný vždy.",
+          "explanation": "32 z 50."
+        },
+        {
+          "id": "o2",
+          "text": "bmi_copy_2 má frekvenciu 0,5.",
+          "explanation": "25/50."
+        },
+        {
+          "id": "o5",
+          "text": "Najvyššia frekvencia dokazuje kauzalitu bmi.",
+          "explanation": "Ide o stabilitu výberu, nie kauzalitu."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "chart": {
+        "kind": "bar",
+        "xLabel": "Príznak",
+        "yLabel": "Počet výberov",
+        "x": [
+          "bmi",
+          "bmi_copy_1",
+          "bmi_copy_2"
+        ],
+        "series": [
+          {
+            "name": "Počet výberov",
+            "values": [
+              32,
+              18,
+              25
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w03-060"
+    },
+    {
+      "type": "short_answer",
+      "topic": "supplementary",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "GridSearchCV Elastic Net skúša uvedené hodnoty, cv=5, refit=True. Urči počty.",
+      "explanation": "GridSearchCV sa fituje na train, refit zopakuje najlepšiu konfiguráciu raz.",
+      "code": "param_grid = {'reg__alpha':[0.01,0.1,1,10], 'reg__l1_ratio':[0.2,0.5,0.8]}\ngrid = GridSearchCV(pipe, param_grid, cv=5, scoring='neg_root_mean_squared_error', refit=True)",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "Počet kombinácií",
+          "kind": "integer",
+          "expected": 12,
+          "explanation": "4×3."
+        },
+        {
+          "id": "f2",
+          "label": "Počet fitov počas ladenia",
+          "kind": "integer",
+          "expected": 60,
+          "explanation": "12×5."
+        },
+        {
+          "id": "f3",
+          "label": "Počet fitov vrátane refit",
+          "kind": "integer",
+          "expected": 61,
+          "explanation": "60+1."
+        },
+        {
+          "id": "f4",
+          "label": "Dĺžka mean_test_score",
+          "kind": "integer",
+          "expected": 12,
+          "explanation": "Jedno priemerné skóre na kombináciu."
+        }
+      ],
+      "id": "w03-061"
+    },
+    {
+      "type": "code_single",
+      "topic": "bootstrap",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo vypíše kód?",
+      "explanation": "Počet rôznych indexov je 3; bootstrap môže mať duplicity.",
+      "code": "idx = np.array([0, 0, 2, 4, 4])\nprint(len(np.unique(idx)))",
+      "options": [
+        {
+          "id": "o3",
+          "text": "2",
+          "explanation": "Počet nadbytočných opakovaní."
+        },
+        {
+          "id": "o1",
+          "text": "3",
+          "explanation": "Unikátne sú 0,2,4."
+        },
+        {
+          "id": "o2",
+          "text": "5",
+          "explanation": "Celkový počet vybratých indexov."
+        },
+        {
+          "id": "o4",
+          "text": "4",
+          "explanation": "Najväčší index."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-062"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "supplementary",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o learning curve.",
+      "explanation": "Krivka učenia sleduje chyby pri rôznych veľkostiach tréningových dát.",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Pre vysokú train aj val chybu môže byť model príliš jednoduchý.",
+          "explanation": "Možný high bias."
+        },
+        {
+          "id": "o5",
+          "text": "Learning curve je to isté ako Ridge regularizačná cesta.",
+          "explanation": "Iné osi a účel."
+        },
+        {
+          "id": "o3",
+          "text": "Zmenšovanie medzery vždy znamená zlepšovanie validácie.",
+          "explanation": "Môžu rásť obe chyby."
+        },
+        {
+          "id": "o1",
+          "text": "Os x typicky udáva počet tréningových vzoriek.",
+          "explanation": "Meníme train_sizes."
+        },
+        {
+          "id": "o4",
+          "text": "Veľká pretrvávajúca medzera môže naznačovať vysokú variance.",
+          "explanation": "Ďalšie dáta môžu pomôcť."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-063"
+    },
+    {
+      "type": "code_fill",
+      "topic": "coefficients",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň výber troch najväčších koeficientov podľa absolútnej hodnoty, následné zoradenie podľa podpísanej hodnoty a modrú farbu pre nezáporné koeficienty. Názvy sú textové.",
+      "explanation": "Absolútna hodnota vyberá veľkosť, podpis zostáva pre interpretáciu grafu.",
+      "code": "w = pd.Series(pipe.named_steps['reg'].coef_, index=names)\nidx = w.abs().{{b1}}(3).index\ntop = w.{{b2}}[idx].{{b3}}(ascending=True)\ncolors = np.where(top {{b4}} 0, 'steelblue', 'coral')",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o4",
+              "text": "argmax",
+              "explanation": "Iba pozícia maxima."
+            },
+            {
+              "id": "o1",
+              "text": "nlargest",
+              "explanation": "Tri najväčšie absolútne hodnoty."
+            },
+            {
+              "id": "o3",
+              "text": "head",
+              "explanation": "Len prvé tri."
+            },
+            {
+              "id": "o2",
+              "text": "nsmallest",
+              "explanation": "Tri najmenšie."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Tri najväčšie absolútne hodnoty."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o4",
+              "text": "values",
+              "explanation": "NumPy pole bez názvov."
+            },
+            {
+              "id": "o1",
+              "text": "loc",
+              "explanation": "Výber podľa názvov v idx."
+            },
+            {
+              "id": "o3",
+              "text": "index",
+              "explanation": "Nie hodnoty série."
+            },
+            {
+              "id": "o2",
+              "text": "iloc",
+              "explanation": "Očakáva pozície, nie názvy."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Výber podľa názvov v idx."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o3",
+              "text": "nlargest",
+              "explanation": "Vyžaduje n a iné poradie."
+            },
+            {
+              "id": "o4",
+              "text": "sort",
+              "explanation": "Nesprávne API série."
+            },
+            {
+              "id": "o2",
+              "text": "sort_index",
+              "explanation": "Zoradí podľa názvu."
+            },
+            {
+              "id": "o1",
+              "text": "sort_values",
+              "explanation": "Zoradí podľa hodnoty koeficientu."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Zoradí podľa hodnoty koeficientu."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o3",
+              "text": "==",
+              "explanation": "Iba nuly by mali steelblue."
+            },
+            {
+              "id": "o1",
+              "text": ">=",
+              "explanation": "Kladné a nulové hodnoty majú steelblue."
+            },
+            {
+              "id": "o2",
+              "text": "<",
+              "explanation": "Záporné by mali steelblue."
+            },
+            {
+              "id": "o4",
+              "text": "<=",
+              "explanation": "Záporné aj nulové by mali steelblue."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Kladné a nulové hodnoty majú steelblue."
+        }
+      ],
+      "id": "w03-064"
+    },
+    {
+      "type": "code_multi",
+      "topic": "supplementary",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia.",
+      "explanation": "Párové rozdiely musia byť z rovnakých foldov; malé rozdiely samy osebe nie sú dôkazom významnosti.",
+      "code": "ridge_rmse = np.array([60,62,64])\nen_rmse = np.array([57,65,61])\ndiff = en_rmse - ridge_rmse",
+      "options": [
+        {
+          "id": "o4",
+          "text": "Rozdiely možno párovať, ak pochádzajú z tých istých rozdelení.",
+          "explanation": "Áno."
+        },
+        {
+          "id": "o1",
+          "text": "Elastic Net je lepší vo všetkých foldoch.",
+          "explanation": "V druhom je 65>62."
+        },
+        {
+          "id": "o5",
+          "text": "Priemerná výhoda 1 automaticky dokazuje štatistickú významnosť.",
+          "explanation": "Nedostatočný dôkaz."
+        },
+        {
+          "id": "o2",
+          "text": "V prvom folde má Elastic Net nižšiu RMSE.",
+          "explanation": "57<60."
+        },
+        {
+          "id": "o3",
+          "text": "Ridge má nižšiu priemernú RMSE.",
+          "explanation": "Ridge 62, Elastic Net 61."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "id": "w03-065"
+    },
+    {
+      "type": "theory_multi",
+      "topic": "regularization",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o regularizácii.",
+      "explanation": "Regularizácia upravuje optimalizačnú úlohu, nie počet tréningových vzoriek.",
+      "options": [
+        {
+          "id": "o5",
+          "text": "Regularizácia odstraňuje tréningové riadky.",
+          "explanation": "Mení účelovú funkciu."
+        },
+        {
+          "id": "o1",
+          "text": "Ridge používa L2 penalizáciu.",
+          "explanation": "Penalizuje štvorce koeficientov."
+        },
+        {
+          "id": "o2",
+          "text": "Lasso používa L1 penalizáciu.",
+          "explanation": "Penalizuje absolútne hodnoty koeficientov."
+        },
+        {
+          "id": "o3",
+          "text": "Zvýšenie alpha vždy zníži validačnú RMSE.",
+          "explanation": "Príliš silná regularizácia môže podtrénovať."
+        },
+        {
+          "id": "o4",
+          "text": "Elastic Net kombinuje L1 a L2.",
+          "explanation": "Pomer určuje l1_ratio."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-066"
+    },
+    {
+      "type": "true_false",
+      "topic": "validation_curve",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ak máme hodnoty neg_root_mean_squared_error −80 a −60, lepšia je −80, pretože RMSE minimalizujeme.",
+      "explanation": "Skóre maximalizujeme: −60 je vyššie a zodpovedá nižšej RMSE 60.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Skóre maximalizujeme: −60 je vyššie a zodpovedá nižšej RMSE 60."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Skóre maximalizujeme: −60 je vyššie a zodpovedá nižšej RMSE 60."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w03-067"
+    },
+    {
+      "type": "short_answer",
+      "topic": "regularization_path",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Máme 10 pôvodných príznakov a 100 hodnôt alpha. Urči rozmery návratových hodnôt pri 1D y.",
+      "explanation": "Orientácia koeficientovej matice nie je alpha × features.",
+      "code": "alphas, coefs, dual_gaps = lasso_path(X_scaled, y_centered, alphas=np.logspace(2,-3,100))\nentered = np.abs(coefs) > 1e-10",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "alphas.shape",
+          "kind": "shape",
+          "expected": [
+            100
+          ],
+          "explanation": "Jedna alpha na krok."
+        },
+        {
+          "id": "f2",
+          "label": "coefs.shape",
+          "kind": "shape",
+          "expected": [
+            10,
+            100
+          ],
+          "explanation": "Príznaky × alpha."
+        },
+        {
+          "id": "f3",
+          "label": "dual_gaps.shape",
+          "kind": "shape",
+          "expected": [
+            100
+          ],
+          "explanation": "Jedna optimalizačná medzera na alpha."
+        },
+        {
+          "id": "f4",
+          "label": "entered.shape",
+          "kind": "shape",
+          "expected": [
+            10,
+            100
+          ],
+          "explanation": "Booleovská maska rovnakej veľkosti."
+        }
+      ],
+      "id": "w03-068"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "regularization_path",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Označ pravdivé tvrdenia z Ridge path; alpha rastie smerom doprava.",
+      "explanation": "Ilustračná Ridge cesta: celková norma môže klesať aj keď jednotlivý koeficient nerobí monotónnu cestu.",
+      "options": [
+        {
+          "id": "o2",
+          "text": "x3 sa medzi 0,01 a 1 zväčšuje aj pri silnejšej penalizácii.",
+          "explanation": "1→3; jednotlivé koeficienty nemusia byť monotónne."
+        },
+        {
+          "id": "o4",
+          "text": "Ridge v tomto grafe nuluje všetky koeficienty pri 100.",
+          "explanation": "1,−0,2,0,4 nie sú nuly."
+        },
+        {
+          "id": "o1",
+          "text": "Pri alpha=100 majú všetky zobrazené koeficienty menšiu absolútnu hodnotu než pri 1.",
+          "explanation": "1<5, 0,2<3, 0,4<3."
+        },
+        {
+          "id": "o3",
+          "text": "Najlepšia alpha je 100, lebo koeficienty sú najmenšie.",
+          "explanation": "Bez validačnej chyby to nevieme."
+        },
+        {
+          "id": "o5",
+          "text": "Vpravo je regularizácia silnejšia.",
+          "explanation": "Alpha rastie."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "line",
+        "xLabel": "alpha (log kroky; doprava silnejšia)",
+        "yLabel": "Koeficient",
+        "x": [
+          "0.01",
+          "0.1",
+          "1",
+          "10",
+          "100"
+        ],
+        "series": [
+          {
+            "name": "x1",
+            "values": [
+              8,
+              7,
+              5,
+              3,
+              1
+            ]
+          },
+          {
+            "name": "x2",
+            "values": [
+              -6,
+              -5,
+              -3,
+              -1,
+              -0.2
+            ]
+          },
+          {
+            "name": "x3",
+            "values": [
+              1,
+              2,
+              3,
+              2,
+              0.4
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w03-069"
+    },
+    {
+      "type": "code_fill",
+      "topic": "coefficients",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň analýzu koeficientov z už natrénovanej Pipeline s krokmi poly, scaler, reg.",
+      "explanation": "Koeficienty sa párujú s názvami polynómov; intercept sa nepočíta.",
+      "code": "names = pipe.named_steps['poly'].{{b1}}(X_train.columns)\nw = pipe.named_steps['reg'].{{b2}}\ns = pd.Series(w, index=names)\nn_zero = np.isclose(w, 0, {{b3}}, rtol=0).sum()\nL2 = np.linalg.{{b4}}(w)\nmax_abs = np.abs(w).{{b5}}()",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o3",
+              "text": "get_feature_names",
+              "explanation": "Staršie API."
+            },
+            {
+              "id": "o1",
+              "text": "get_feature_names_out",
+              "explanation": "Názvy výstupných monómov."
+            },
+            {
+              "id": "o2",
+              "text": "get_support",
+              "explanation": "Selektor, nie PolynomialFeatures."
+            },
+            {
+              "id": "o4",
+              "text": "feature_importances_",
+              "explanation": "Nie názvy."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Názvy výstupných monómov."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o2",
+              "text": "coef",
+              "explanation": "Chýba podčiarka."
+            },
+            {
+              "id": "o1",
+              "text": "coef_",
+              "explanation": "Naučené koeficienty."
+            },
+            {
+              "id": "o3",
+              "text": "intercept_",
+              "explanation": "Konštanta."
+            },
+            {
+              "id": "o4",
+              "text": "feature_importances_",
+              "explanation": "Stromová dôležitosť."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Naučené koeficienty."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o3",
+              "text": "alpha=1e-10",
+              "explanation": "Neplatný parameter."
+            },
+            {
+              "id": "o1",
+              "text": "atol=1e-10",
+              "explanation": "Absolútna tolerancia."
+            },
+            {
+              "id": "o2",
+              "text": "tol=1e-10",
+              "explanation": "Nesprávny parameter."
+            },
+            {
+              "id": "o4",
+              "text": "atol=1",
+              "explanation": "Príliš veľká tolerancia."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Absolútna tolerancia."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o3",
+              "text": "sum",
+              "explanation": "Nie je táto linalg funkcia."
+            },
+            {
+              "id": "o2",
+              "text": "det",
+              "explanation": "Determinant matice."
+            },
+            {
+              "id": "o1",
+              "text": "norm",
+              "explanation": "L2 norma vektora pri default."
+            },
+            {
+              "id": "o4",
+              "text": "argmin",
+              "explanation": "Nie norma."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "L2 norma vektora pri default."
+        },
+        {
+          "id": "b5",
+          "options": [
+            {
+              "id": "o4",
+              "text": "mean",
+              "explanation": "Priemer."
+            },
+            {
+              "id": "o2",
+              "text": "argmax",
+              "explanation": "Index maxima."
+            },
+            {
+              "id": "o3",
+              "text": "min",
+              "explanation": "Minimum."
+            },
+            {
+              "id": "o1",
+              "text": "max",
+              "explanation": "Maximum absolútnych hodnôt."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Maximum absolútnych hodnôt."
+        }
+      ],
+      "id": "w03-070"
+    },
+    {
+      "type": "code_multi",
+      "topic": "metrics",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o výstupe cross_validate.",
+      "explanation": "Pri záporných skóre zmeníme znamienko; priemer cez foldy je iný než jeden pooled RMSE.",
+      "code": "scores = {'train_score': np.array([-30,-40]), 'test_score': np.array([-60,-70])}\ntrain_rmse = -scores['train_score'].mean()\nval_rmse = -scores['test_score'].mean()\ngap = val_rmse - train_rmse",
+      "options": [
+        {
+          "id": "o5",
+          "text": "Pri return_train_score=False je train_score zaručene dostupné.",
+          "explanation": "Nie je uložené."
+        },
+        {
+          "id": "o3",
+          "text": "Generalizačná medzera je −30.",
+          "explanation": "65−35=30."
+        },
+        {
+          "id": "o2",
+          "text": "Val RMSE je 65.",
+          "explanation": "−mean(−60,−70)=65."
+        },
+        {
+          "id": "o4",
+          "text": "train_score a test_score tu označujú tréning a validáciu CV.",
+          "explanation": "Nie finálny test."
+        },
+        {
+          "id": "o1",
+          "text": "Train RMSE je 35.",
+          "explanation": "−mean(−30,−40)=35."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-071"
+    },
+    {
+      "type": "theory_single",
+      "topic": "metrics",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Aká je generalizačná medzera, ak train RMSE=45 a val RMSE=62?",
+      "explanation": "Gap = validation RMSE − training RMSE.",
+      "options": [
+        {
+          "id": "o4",
+          "text": "1.38",
+          "explanation": "Pomer, nie rozdiel."
+        },
+        {
+          "id": "o2",
+          "text": "-17",
+          "explanation": "Opačný smer."
+        },
+        {
+          "id": "o3",
+          "text": "107",
+          "explanation": "Súčet."
+        },
+        {
+          "id": "o1",
+          "text": "17",
+          "explanation": "62−45."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-072"
+    },
+    {
+      "type": "code_multi",
+      "topic": "validation_curve",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ NEPRAVDIVÉ tvrdenia.",
+      "explanation": "Pri zápornom scoreri treba pri čítaní rozlišovať maximum skóre od minima kladnej chyby.",
+      "code": "alpha = np.array([0.1, 1, 10])\nval_scores = np.array([[-75,-85],[-58,-62],[-65,-75]])\nmean_rmse = -val_scores.mean(axis=1)\nbest_idx = np.argmin(mean_rmse)\nbest_alpha = alpha[best_idx]",
+      "options": [
+        {
+          "id": "o2",
+          "text": "best_alpha je 1.",
+          "explanation": "Druhý prvok mriežky."
+        },
+        {
+          "id": "o4",
+          "text": "val_scores.mean(axis=1) vráti tri záporné hodnoty.",
+          "explanation": "Jednu na konfiguráciu."
+        },
+        {
+          "id": "o3",
+          "text": "np.argmax(mean_rmse) by vybral najlepšie alpha.",
+          "explanation": "Vybral by najvyššiu chybu."
+        },
+        {
+          "id": "o5",
+          "text": "Finálne testové dáta sú potrebné na výpočet best_idx.",
+          "explanation": "Výber prebieha z validačných foldov."
+        },
+        {
+          "id": "o1",
+          "text": "best_idx je 0.",
+          "explanation": "Pri RMSE [80,60,70] je index 1."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o3",
+        "o5"
+      ],
+      "instruction": "select_false",
+      "id": "w03-073"
+    },
+    {
+      "type": "theory_single",
+      "topic": "coefficients",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Ktorý výraz spočíta numericky nulové koeficienty s absolútnou toleranciou 1e-10?",
+      "explanation": "Použijeme isclose s rtol=0 a sum bool hodnôt.",
+      "options": [
+        {
+          "id": "o2",
+          "text": "np.abs(coefs).sum()",
+          "explanation": "L1 norma."
+        },
+        {
+          "id": "o1",
+          "text": "np.isclose(coefs, 0, atol=1e-10, rtol=0).sum()",
+          "explanation": "Správna tolerancia a počet."
+        },
+        {
+          "id": "o4",
+          "text": "np.linalg.norm(coefs)",
+          "explanation": "L2 norma."
+        },
+        {
+          "id": "o3",
+          "text": "np.count_nonzero(coefs)",
+          "explanation": "Počet presne nenulových."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-074"
+    },
+    {
+      "type": "short_answer",
+      "topic": "regularization_path",
+      "difficulty": "hard",
+      "origin": "discord_inspired",
+      "prompt": "Ridge path počíta 7 alpha na 10 príznakoch. Urči rozmery pred a po transpozícii.",
+      "explanation": "Transpozícia vymení osi; nejde o CV.",
+      "code": "paths = []\nfor a in np.logspace(-3, 3, 7):\n    reg = Ridge(alpha=a).fit(X_scaled, y_train)\n    paths.append(reg.coef_)\nA = np.asarray(paths)\nW = A.T",
+      "fields": [
+        {
+          "id": "f1",
+          "label": "A.shape",
+          "kind": "shape",
+          "expected": [
+            7,
+            10
+          ],
+          "explanation": "Alpha × features."
+        },
+        {
+          "id": "f2",
+          "label": "W.shape",
+          "kind": "shape",
+          "expected": [
+            10,
+            7
+          ],
+          "explanation": "Features × alpha."
+        },
+        {
+          "id": "f3",
+          "label": "Počet fitov",
+          "kind": "integer",
+          "expected": 7,
+          "explanation": "Jeden fit na alpha."
+        },
+        {
+          "id": "f4",
+          "label": "W[0].shape",
+          "kind": "shape",
+          "expected": [
+            7
+          ],
+          "explanation": "Cesta prvého príznaku."
+        }
+      ],
+      "id": "w03-075"
+    },
+    {
+      "type": "graph_multi",
+      "topic": "coefficients",
+      "difficulty": "hard",
+      "origin": "original",
+      "prompt": "Graf ukazuje podpísané koeficienty troch modelov pre rovnaké štandardizované príznaky. Označ pravdivé tvrdenia.",
+      "explanation": "Smer koeficientu odlišuj od absolútnej veľkosti a výkonu modelu.",
+      "options": [
+        {
+          "id": "o2",
+          "text": "Najväčšiu absolútnu hodnotu má OLS x1.",
+          "explanation": "12."
+        },
+        {
+          "id": "o5",
+          "text": "L2 norma zobrazeného Ridge vektora je menšia ako OLS.",
+          "explanation": "Každá absolútna hodnota je menšia."
+        },
+        {
+          "id": "o4",
+          "text": "Graf dokazuje, že Lasso má najnižšiu validačnú RMSE.",
+          "explanation": "Neobsahuje chybu."
+        },
+        {
+          "id": "o1",
+          "text": "Lasso má dva nulové koeficienty medzi zobrazenými.",
+          "explanation": "x3 a x4."
+        },
+        {
+          "id": "o3",
+          "text": "Ridge x2 má kladný koeficient.",
+          "explanation": "Je −4."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o5"
+      ],
+      "instruction": "select_true",
+      "chart": {
+        "kind": "bar",
+        "xLabel": "Príznak",
+        "yLabel": "Koeficient",
+        "x": [
+          "x1",
+          "x2",
+          "x3",
+          "x4"
+        ],
+        "series": [
+          {
+            "name": "OLS",
+            "values": [
+              12,
+              -8,
+              3,
+              -2
+            ]
+          },
+          {
+            "name": "Ridge",
+            "values": [
+              7,
+              -4,
+              1,
+              -1
+            ]
+          },
+          {
+            "name": "Lasso",
+            "values": [
+              6,
+              -3,
+              0,
+              0
+            ]
+          }
+        ],
+        "caption": "Ilustračné hodnoty vytvorené na tréning interpretácie, nie nameraný výstup cvičenia."
+      },
+      "id": "w03-076"
+    },
+    {
+      "type": "true_false",
+      "topic": "bootstrap",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Pri bootstrap experimentovaní treba X a y vzorkovať nezávisle, aby boli vzorky čo najnáhodnejšie.",
+      "explanation": "X a y musia ostať zosúladené; resample(X, y, ...) používa tie isté indexy.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "X a y musia ostať zosúladené; resample(X, y, ...) používa tie isté indexy."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "X a y musia ostať zosúladené; resample(X, y, ...) používa tie isté indexy."
+        }
+      ],
+      "correctOptionIds": [
+        "o2"
+      ],
+      "id": "w03-077"
+    },
+    {
+      "type": "code_fill",
+      "topic": "supplementary",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Doplň learning_curve pre Ridge, priemernú validačnú RMSE a výberovú SD medzi foldmi pri každej veľkosti tréningu.",
+      "explanation": "Krivka učenia mení počet vzoriek, nie alpha. Požadujeme výberovú SD.",
+      "code": "sizes, tr, va = learning_curve(ridge_pipe, X_train, y_train,\n    {{b1}}, cv=cv, scoring={{b2}})\ntrain_rmse = -tr\nval_rmse = -va\nval_mean = val_rmse.mean(axis={{b3}})\nval_sd = val_rmse.std(axis=1, {{b4}})",
+      "blanks": [
+        {
+          "id": "b1",
+          "options": [
+            {
+              "id": "o2",
+              "text": "test_size=0.2",
+              "explanation": "Neplatný parameter learning_curve."
+            },
+            {
+              "id": "o1",
+              "text": "train_sizes=np.linspace(0.2,1.0,5)",
+              "explanation": "Päť relatívnych veľkostí tréningu."
+            },
+            {
+              "id": "o4",
+              "text": "n_sizes=5",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o3",
+              "text": "param_range=np.linspace(0.2,1,5)",
+              "explanation": "Parameter validation_curve."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Päť relatívnych veľkostí tréningu."
+        },
+        {
+          "id": "b2",
+          "options": [
+            {
+              "id": "o3",
+              "text": "\"neg_mean_squared_error\"",
+              "explanation": "MSE."
+            },
+            {
+              "id": "o2",
+              "text": "\"accuracy\"",
+              "explanation": "Klasifikačné skóre."
+            },
+            {
+              "id": "o4",
+              "text": "\"rmse\"",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o1",
+              "text": "\"neg_root_mean_squared_error\"",
+              "explanation": "Záporná RMSE."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Záporná RMSE."
+        },
+        {
+          "id": "b3",
+          "options": [
+            {
+              "id": "o4",
+              "text": "-2",
+              "explanation": "Pri 2D os 0."
+            },
+            {
+              "id": "o2",
+              "text": "0",
+              "explanation": "Priemer cez veľkosti."
+            },
+            {
+              "id": "o1",
+              "text": "1",
+              "explanation": "Priemer cez foldy pre každú veľkosť."
+            },
+            {
+              "id": "o3",
+              "text": "2",
+              "explanation": "Neexistujúca os."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Priemer cez foldy pre každú veľkosť."
+        },
+        {
+          "id": "b4",
+          "options": [
+            {
+              "id": "o1",
+              "text": "ddof=1",
+              "explanation": "Výberová SD medzi foldmi."
+            },
+            {
+              "id": "o2",
+              "text": "ddof=0",
+              "explanation": "Populačná SD, nie požadovaná výberová."
+            },
+            {
+              "id": "o4",
+              "text": "tol=1",
+              "explanation": "Neplatné."
+            },
+            {
+              "id": "o3",
+              "text": "axis=0",
+              "explanation": "Duplicitný argument osi."
+            }
+          ],
+          "correctOptionId": "o1",
+          "explanation": "Výberová SD medzi foldmi."
+        }
+      ],
+      "id": "w03-078"
+    },
+    {
+      "type": "code_multi",
+      "topic": "regularization_path",
+      "difficulty": "hard",
+      "origin": "course_inspired",
+      "prompt": "Označ pravdivé tvrdenia o tomto kóde.",
+      "explanation": "Mriežka obsahuje klesajúce hodnoty; vstup znamená prvý nenulový bod pri prechode od silnej regularizácie.",
+      "code": "alphas = np.logspace(2, -3, 100)\nentered = np.abs(coefs) > 1e-10\nentry = [alphas[row.argmax()] if row.any() else np.nan for row in entered]",
+      "options": [
+        {
+          "id": "o3",
+          "text": "Mriežka je rovnomerná v lineárnej mierke.",
+          "explanation": "Rovnomerné sú exponenty."
+        },
+        {
+          "id": "o4",
+          "text": "row.any() kontroluje, či je aspoň jeden koeficient mimo tolerancie.",
+          "explanation": "Booleovská maska."
+        },
+        {
+          "id": "o1",
+          "text": "alphas[0] je 100.",
+          "explanation": "10**2."
+        },
+        {
+          "id": "o2",
+          "text": "alphas[-1] je 0.001.",
+          "explanation": "10**−3."
+        },
+        {
+          "id": "o5",
+          "text": "row.argmax() vždy vracia platný vstup aj pri samých False.",
+          "explanation": "Vráti 0, ale vstup nenastal."
+        }
+      ],
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o4"
+      ],
+      "instruction": "select_true",
+      "id": "w03-079"
+    },
+    {
+      "type": "theory_single",
+      "topic": "bootstrap",
+      "difficulty": "medium",
+      "origin": "course_inspired",
+      "prompt": "Čo znamená selection_frequency=0.82 pri 50 bootstrapoch?",
+      "explanation": "Frekvencia je počet výberov delený počtom behov.",
+      "options": [
+        {
+          "id": "o1",
+          "text": "Príznak bol nenulový v 41 behoch.",
+          "explanation": "0,82×50=41."
+        },
+        {
+          "id": "o3",
+          "text": "Model má accuracy 82 %.",
+          "explanation": "Iná veličina."
+        },
+        {
+          "id": "o2",
+          "text": "Koeficient bol vždy 0,82.",
+          "explanation": "Frekvencia nie veľkosť koeficientu."
+        },
+        {
+          "id": "o4",
+          "text": "Príznak je určite kauzálny.",
+          "explanation": "Stabilita nie kauzalita."
+        }
+      ],
+      "correctOptionIds": [
+        "o1"
+      ],
+      "id": "w03-080"
+    }
+  ]
+}

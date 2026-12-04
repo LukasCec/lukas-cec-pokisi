@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import week01 from '../data/weeks/week01.json'
+import week02 from '../data/weeks/week02.json'
+import week03 from '../data/weeks/week03.json'
 import { ALL_QUESTIONS, DATA_ISSUES, WEEKS, getQuestion } from '../data/registry'
 import { validateAll, validateWeekBank } from '../data/validate'
 
@@ -16,12 +18,15 @@ describe('question bank', () => {
     expect(getQuestion('w01-001')?.type).toBe('code_multi')
   })
 
-  it('registry: week 1 has the real count, weeks 2–5 and 7–10 are empty, no week 6', () => {
-    const w1 = WEEKS.find((w) => w.week === 1)!
-    expect(w1.pending).toBe(false)
-    expect(w1.questions).toHaveLength(week01.questions.length)
-    const others = WEEKS.filter((w) => w.week !== 1)
-    expect(others.map((w) => w.week)).toEqual([2, 3, 4, 5, 7, 8, 9, 10])
+  it('registry: weeks 1–3 have their real counts, weeks 4–5 and 7–10 are empty, no week 6', () => {
+    const counts: Record<number, number> = { 1: week01.questions.length, 2: week02.questions.length, 3: week03.questions.length }
+    for (const [n, count] of Object.entries(counts)) {
+      const w = WEEKS.find((x) => x.week === Number(n))!
+      expect(w.pending).toBe(false)
+      expect(w.questions).toHaveLength(count)
+    }
+    const others = WEEKS.filter((w) => !(w.week in counts))
+    expect(others.map((w) => w.week)).toEqual([4, 5, 7, 8, 9, 10])
     for (const w of others) {
       expect(w.pending).toBe(true)
       expect(w.questions).toHaveLength(0)
@@ -100,8 +105,8 @@ describe('validator rejects broken files with file name and ID', () => {
   it('cross-file duplicate IDs are rejected', () => {
     const second = clone(week01) as unknown as Record<string, unknown>
     second.week = 2
-    const r = validateAll({ 'week01.json': week01, 'week02.json': second })
+    const r = validateAll({ 'week01.json': week01, 'week99.json': second })
     expect(r.banks).toHaveLength(1)
-    expect(r.issues.some((i) => i.file === 'week02.json' && /už existuje/.test(i.message))).toBe(true)
+    expect(r.issues.some((i) => i.file === 'week99.json' && /už existuje/.test(i.message))).toBe(true)
   })
 })

@@ -44,7 +44,7 @@ describe('dashboard', () => {
     renderApp('#/')
     expect(screen.getByRole('heading', { name: 'POK-ISI Study Lab', level: 1 })).toBeInTheDocument()
     expect(screen.getByText('88 otázok · zodpovedané 0 · zvládnuté 0')).toBeInTheDocument()
-    expect(screen.getAllByText('Pripravuje sa – otázky zatiaľ neboli pridané.')).toHaveLength(8)
+    expect(screen.getAllByText('Pripravuje sa – otázky zatiaľ neboli pridané.')).toHaveLength(6)
   })
 
   it('empty week page has no start button', () => {
