@@ -73,7 +73,7 @@ export function Review() {
             : 'Na každú otázku z banky máš aspoň jednu odpoveď.'}
         </EmptyState>
       ) : (
-        <ul className="space-y-3">
+        <ul className="anim-stagger space-y-3">
           {list.map((q) => (
             <QuestionListItem key={q.id} question={q} weekNumber={getQuestionWeek(q.id)?.week} last={last.get(q.id)} from={location.pathname + location.search} />
           ))}

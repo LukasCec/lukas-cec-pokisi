@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useStore } from '../app/StoreProvider'
 import { Button, buttonClass } from '../components/ui/Button'
+import { Collapse } from '../components/ui/Collapse'
 import { FilterGroup } from '../components/ui/FilterGroup'
 import { EmptyState, PageHeader, Panel, ProgressBar } from '../components/ui/Panel'
 import { ALL_DIFFICULTIES, ALL_ORIGINS, ALL_TYPES, DIFFICULTY_LABELS, ORIGIN_LABELS, TYPE_LABELS, topicLabel } from '../data/labels'
@@ -152,7 +153,7 @@ export function WeekDetail() {
         </Panel>
       </div>
 
-      <Panel className="space-y-4">
+      <Panel className={filtersOpen ? 'space-y-4' : ''}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2>
             <button
@@ -160,9 +161,9 @@ export function WeekDetail() {
               aria-expanded={filtersOpen}
               aria-controls={filtersId}
               onClick={() => setFiltersOpen((v) => !v)}
-              className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
             >
-              <ChevronDown aria-hidden className={`h-5 w-5 transition-transform ${filtersOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown aria-hidden className={`h-5 w-5 transition-transform duration-300 ${filtersOpen ? 'rotate-180' : ''}`} />
               Filtre
               {activeFilterCount > 0 && (
                 <span className="rounded-full bg-indigo-100 px-2 text-xs font-semibold text-indigo-800 tabular-nums dark:bg-indigo-950 dark:text-indigo-200">
@@ -175,8 +176,8 @@ export function WeekDetail() {
             Po filtrovaní: <strong className="tabular-nums">{filtered.length}</strong> z {qs.length} otázok
           </p>
         </div>
-        {filtersOpen && (
-        <div id={filtersId} className="space-y-4">
+        <Collapse open={filtersOpen} id={filtersId}>
+        <div className="space-y-4 p-0.5">
         <FilterGroup
           legend="Téma"
           options={[...topics].map(([t, n]) => ({ value: t, label: topicLabel(t), count: n }))}
@@ -225,7 +226,7 @@ export function WeekDetail() {
           )}
         </div>
         </div>
-        )}
+        </Collapse>
       </Panel>
 
       {filtered.length === 0 ? (
@@ -236,7 +237,7 @@ export function WeekDetail() {
           </div>
         </EmptyState>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="anim-stagger grid gap-4 md:grid-cols-2">
           <Panel className="flex flex-col gap-3">
             <h2 className="flex items-center gap-2 font-semibold">
               <PlayCircle aria-hidden className="h-5 w-5 text-indigo-600 dark:text-indigo-400" /> Trénovať

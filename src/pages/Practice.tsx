@@ -7,6 +7,7 @@ import { QuestionMeta } from '../components/quiz/QuestionMeta'
 import { QuestionNavigator, type NavItem } from '../components/quiz/QuestionNavigator'
 import { Button, buttonClass } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import { Collapse } from '../components/ui/Collapse'
 import { EmptyState, Panel } from '../components/ui/Panel'
 import { getQuestion, getQuestionWeek, getWeek } from '../data/registry'
 import { formatDuration, useNow } from '../hooks/useNow'
@@ -75,6 +76,8 @@ function SessionRunner({ session }: { session: ActiveSession }) {
   const isTest = session.mode === 'test'
   const [confirm, setConfirm] = useState<null | 'incomplete' | 'submit'>(null)
   const [navOpen, setNavOpen] = useState(false)
+  // Slide direction of the question transition: 1 = next (from right), -1 = previous (from left).
+  const [direction, setDirection] = useState<1 | -1 | 0>(0)
   const topRef = useRef<HTMLDivElement>(null)
   const now = useNow(isTest && session.deadline !== null)
 
@@ -131,6 +134,7 @@ function SessionRunner({ session }: { session: ActiveSession }) {
   }, [index])
   const goTo = (i: number) => {
     setNavOpen(false)
+    if (i !== index) setDirection(i > index ? 1 : -1)
     dispatch({ type: 'goTo', sessionId: session.id, index: i })
   }
 
@@ -222,7 +226,8 @@ function SessionRunner({ session }: { session: ActiveSession }) {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]">
         <div className="min-w-0 space-y-4">
-          <Panel className="space-y-5 scroll-mt-20 outline-none" ref={topRef} tabIndex={-1} aria-label={`Otázka ${index + 1} z ${questions.length}`}>
+          <Panel className="scroll-mt-20 overflow-hidden outline-none" ref={topRef} tabIndex={-1} aria-label={`Otázka ${index + 1} z ${questions.length}`}>
+            <div key={question.id} className={`space-y-5 ${direction === 1 ? 'anim-next' : direction === -1 ? 'anim-prev' : ''}`}>
             <QuestionMeta
               question={question}
               weekLabel={week ? `Week ${week.week}` : undefined}
@@ -257,6 +262,7 @@ function SessionRunner({ session }: { session: ActiveSession }) {
               blankOptionOrder={session.blankOptionOrder[question.id]}
               wrapCode={state.settings.wrapCode}
             />
+            </div>
           </Panel>
 
           {/* Stable bottom navigation */}
@@ -305,11 +311,9 @@ function SessionRunner({ session }: { session: ActiveSession }) {
             <Button onClick={() => setNavOpen((v) => !v)} aria-expanded={navOpen} aria-controls="mobile-nav" className="w-full">
               <ListOrdered aria-hidden className="h-4 w-4" /> {navOpen ? 'Skryť čísla otázok' : 'Zobraziť čísla otázok'}
             </Button>
-            {navOpen && (
-              <div id="mobile-nav" className="mt-2">
-                <Panel>{navigator}</Panel>
-              </div>
-            )}
+            <Collapse open={navOpen} id="mobile-nav">
+              <Panel className="mt-2">{navigator}</Panel>
+            </Collapse>
           </div>
         </div>
 

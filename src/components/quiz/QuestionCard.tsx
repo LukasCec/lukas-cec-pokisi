@@ -84,7 +84,7 @@ export function ResultBanner({ result }: { result: QuestionResult }) {
   else if (d.correctCount > 1 || d.falsePositives > 1 || (d.falsePositives > 0 && d.truePositives > 0))
     extra = ` – správne označené ${d.truePositives} z ${d.correctCount}${d.falsePositives ? `, nesprávne označené ${d.falsePositives}` : ''} · skóre ${pct} %`
   return (
-    <div role='status' className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium ${STATUS_CLASS[shown]}`}>
+    <div role='status' className={`anim-reveal flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium ${STATUS_CLASS[shown]}`}>
       <StatusIcon status={shown} className="mt-0.5 h-5 w-5" />
       <span>
         <strong>{title}</strong>

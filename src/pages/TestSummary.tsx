@@ -52,7 +52,7 @@ export function TestSummary({ session }: { session: ActiveSession }) {
           <ArrowLeft aria-hidden className="h-4 w-4" /> Späť na súhrn
         </Button>
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]">
-          <Panel className="min-w-0 space-y-5">
+          <Panel key={q.id} className="anim-fade min-w-0 space-y-5">
             <QuestionMeta question={q} weekLabel={w ? `Week ${w.week}` : undefined} position={{ index: current, total: questions.length }} />
             <QuestionCard
               question={q}
@@ -145,7 +145,7 @@ export function TestSummary({ session }: { session: ActiveSession }) {
             <ListFilter aria-hidden className="h-4 w-4" /> Iba chyby a nezodpovedané
           </label>
         </div>
-        <ol className="space-y-2">
+        <ol className="anim-stagger space-y-2">
           {visible.map(({ q, i, r }) => (
             <li key={q.id}>
               <button

@@ -64,7 +64,7 @@ export function Dashboard() {
         <h2 id="progress-h" className="mb-3 text-lg font-semibold">
           Súhrn pokroku
         </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <div className="anim-stagger grid grid-cols-2 gap-3 lg:grid-cols-5">
           <Stat icon={<ListChecks aria-hidden className="h-5 w-5" />} label="Otázok v banke" value={String(stats.total)} />
           <Stat
             icon={<Target aria-hidden className="h-5 w-5" />}
@@ -95,7 +95,7 @@ export function Dashboard() {
         <h2 id="weeks-h" className="mb-3 text-lg font-semibold">
           Týždne
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="anim-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {WEEKS.map((w) => {
             const ws = progressStats(
               w.questions.map((q) => q.id),

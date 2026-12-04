@@ -117,7 +117,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </button>
         </div>
         {menuOpen && (
-          <div id="mobile-menu" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-200 px-3 py-3 dark:border-slate-800">
+          <div id="mobile-menu" className="anim-drop max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-200 px-3 py-3 dark:border-slate-800">
             <NavItems onNavigate={() => setMenuOpen(false)} />
             <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-800">
               <ThemeToggle />

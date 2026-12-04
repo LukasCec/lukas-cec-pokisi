@@ -6,6 +6,7 @@ import { isChoiceQuestion } from '../../types/question'
 import { ORIGIN_LABELS } from '../../data/labels'
 import { correctCode } from '../../lib/scoring'
 import { formatShape } from '../../lib/normalizeAnswer'
+import { Collapse } from '../ui/Collapse'
 import { StatusIcon } from '../ui/StatusBadge'
 import { orderOptions } from './ChoiceQuestion'
 import { CodeLines, placeholderLines } from './CodeLines'
@@ -142,7 +143,7 @@ export function ExplanationAccordion(props: Props) {
   const [open, setOpen] = useState(true)
   const id = useId()
   return (
-    <section className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+    <section className="anim-reveal rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <h3>
         <button
           type="button"
@@ -152,11 +153,11 @@ export function ExplanationAccordion(props: Props) {
           className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-4 py-3 text-left font-semibold"
         >
           Vysvetlenie odpovede
-          <ChevronDown aria-hidden className={`h-5 w-5 transition-transform ${open ? 'rotate-180' : ''}`} />
+          <ChevronDown aria-hidden className={`h-5 w-5 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
         </button>
       </h3>
-      {open && (
-        <div id={id} className="space-y-4 border-t border-slate-200 px-4 py-4 dark:border-slate-800">
+      <Collapse open={open} id={id}>
+        <div className="space-y-4 border-t border-slate-200 px-4 py-4 dark:border-slate-800">
           <p className="whitespace-pre-wrap">{props.question.explanation}</p>
           <ChoiceExplanation {...props} />
           <FillExplanation {...props} />
@@ -166,7 +167,7 @@ export function ExplanationAccordion(props: Props) {
             {props.result.scoringMode === 'strict' ? 'prísne (exact match)' : 'čiastkové'} – tréningové, nie oficiálne
           </p>
         </div>
-      )}
+      </Collapse>
     </section>
   )
 }

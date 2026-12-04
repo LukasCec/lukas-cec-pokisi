@@ -2,6 +2,7 @@ import { Table2 } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { ChartData } from '../../types/question'
+import { Collapse } from '../ui/Collapse'
 import { DataTable } from './DataTable'
 
 // Neutral series palette (deliberately no green/red/amber – those are reserved for evaluation state).
@@ -111,15 +112,15 @@ export function ChartView({ chart }: { chart: ChartData }) {
           {showTable ? 'Skryť tabuľku hodnôt' : 'Zobraziť tabuľku hodnôt'}
         </button>
       </figcaption>
-      {showTable && (
-        <div id={tableId} className="mt-2">
+      <Collapse open={showTable} id={tableId}>
+        <div className="mt-2">
           <DataTable
             caption={`Hodnoty grafu (${chart.yLabel})`}
             table={{ headers: [chart.xLabel, ...chart.series.map((s) => s.name)], rows: chart.x.map((x, i) => [String(x), ...chart.series.map((s) => s.values[i])]) }}
             numberFormat={(n) => String(n).replace('.', ',')}
           />
         </div>
-      )}
+      </Collapse>
     </figure>
   )
 }

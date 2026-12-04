@@ -160,7 +160,7 @@ export function Saved() {
               <Button onClick={f.reset}>Zrušiť filtre</Button>
             </EmptyState>
           ) : (
-            <ul className="space-y-3">
+            <ul className="anim-stagger space-y-3">
               {list.map(({ q, savedAt, week: w }) => (
                 <QuestionListItem
                   key={q.id}

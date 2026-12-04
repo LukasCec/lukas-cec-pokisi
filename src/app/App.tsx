@@ -47,9 +47,12 @@ function NotFound() {
 }
 
 export function AppRoutes() {
+  const location = useLocation()
   return (
     <AppLayout>
       <ErrorBoundary>
+        {/* Keyed by path: every page change replays the enter animation. */}
+        <div key={location.pathname} className="anim-page">
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/week/:weekId" element={<WeekDetail />} />
@@ -60,6 +63,7 @@ export function AppRoutes() {
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </div>
       </ErrorBoundary>
     </AppLayout>
   )
