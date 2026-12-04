@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import week01 from '../data/weeks/week01.json'
-import week02 from '../data/weeks/week02.json'
-import week03 from '../data/weeks/week03.json'
-import { ALL_QUESTIONS, DATA_ISSUES, WEEKS, getQuestion } from '../data/registry'
+import week01 from '../data/questions/exam/week01.json'
+import week02 from '../data/questions/exam/week02.json'
+import week03 from '../data/questions/exam/week03.json'
+import { ALL_QUESTIONS, DATA_ISSUES, WEEKS, getQuestion, getQuestionCategory, poolQuestions } from '../data/registry'
 import { validateAll, validateWeekBank } from '../data/validate'
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T
@@ -105,8 +105,57 @@ describe('validator rejects broken files with file name and ID', () => {
   it('cross-file duplicate IDs are rejected', () => {
     const second = clone(week01) as unknown as Record<string, unknown>
     second.week = 2
-    const r = validateAll({ 'week01.json': week01, 'week99.json': second })
+    const r = validateAll({ 'exam/week01.json': week01, 'exam/week99.json': second })
     expect(r.banks).toHaveLength(1)
-    expect(r.issues.some((i) => i.file === 'week99.json' && /už existuje/.test(i.message))).toBe(true)
+    expect(r.issues.some((i) => i.file === 'exam/week99.json' && /už existuje/.test(i.message))).toBe(true)
   })
 })
+
+describe('categories (Exam Practice / General Knowledge / All Questions)', () => {
+  const generalFiles = import.meta.glob<{ questions: { id: string }[] }>('../data/questions/general/week*.json', { eager: true, import: 'default' })
+  const generalCount = Object.values(generalFiles).reduce((n, b) => n + b.questions.length, 0)
+
+  it('exam banks are imported unchanged (same IDs, content and correct answers)', () => {
+    const banks = { 1: week01, 2: week02, 3: week03 }
+    for (const [n, bank] of Object.entries(banks)) {
+      const w = WEEKS.find((x) => x.week === Number(n))!
+      expect(w.exam).toEqual(bank.questions)
+    }
+    expect(WEEKS.reduce((n, w) => n + w.exam.length, 0)).toBe(248)
+  })
+
+  it('categories are disjoint and All Questions is their union without duplicates', () => {
+    for (const w of WEEKS) {
+      const exam = new Set(poolQuestions(w, 'exam').map((q) => q.id))
+      const general = new Set(poolQuestions(w, 'general').map((q) => q.id))
+      const all = poolQuestions(w, 'all').map((q) => q.id)
+      expect([...exam].some((id) => general.has(id))).toBe(false)
+      expect(new Set(all).size).toBe(all.length)
+      expect(all.length).toBe(exam.size + general.size)
+    }
+    const ids = ALL_QUESTIONS.map((q) => q.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids.length).toBe(248 + generalCount)
+    expect(WEEKS.reduce((n, w) => n + w.general.length, 0)).toBe(generalCount)
+  })
+
+  it('category comes from the source bank, not from difficulty', () => {
+    const easyExam = WEEKS.flatMap((w) => w.exam).filter((q) => q.difficulty === 'easy')
+    expect(easyExam.length).toBeGreaterThan(0)
+    for (const q of easyExam) expect(getQuestionCategory(q.id)).toBe('exam_practice')
+    for (const w of WEEKS) for (const q of w.general) expect(getQuestionCategory(q.id)).toBe('general_knowledge')
+  })
+
+  it('the same week may exist once per category folder; a duplicate ID across banks is reported', () => {
+    const gk = clone(week01) as unknown as { questions: Record<string, unknown>[] } & Record<string, unknown>
+    gk.questions = gk.questions.slice(0, 2).map((q, i) => ({ ...q, id: `w01-gk-00${i + 1}` }))
+    const ok = validateAll({ 'exam/week01.json': week01, 'general/week01.json': gk })
+    expect(ok.issues).toEqual([])
+    expect(ok.banks).toHaveLength(2)
+    gk.questions[0].id = 'w01-001'
+    const bad = validateAll({ 'exam/week01.json': week01, 'general/week01.json': gk })
+    expect(bad.banks).toHaveLength(1)
+    expect(bad.issues.some((i) => i.file === 'general/week01.json' && /už existuje/.test(i.message))).toBe(true)
+  })
+})
+

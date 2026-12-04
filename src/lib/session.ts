@@ -89,3 +89,9 @@ export function sessionPath(s: Pick<ActiveSession, 'source'>): string {
   if (s.source.kind === 'week') return `/practice/${s.source.weekId}`
   return `/practice/${s.source.kind}`
 }
+
+/** Page to return to after a session (week pool page, saved, review). */
+export function sourceReturnPath(source: SessionSource): string {
+  if (source.kind === 'week') return source.pool ? `/week/${source.weekId}/practice/${source.pool}` : `/week/${source.weekId}`
+  return `/${source.kind}`
+}

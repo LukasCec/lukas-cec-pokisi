@@ -11,7 +11,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "validate:questions": "node scripts/validate-questions.mjs"
+    "validate:questions": "node scripts/validate-questions.mjs",
+    "validate:notes": "node scripts/validate-notes.mjs",
+    "validate": "node scripts/validate-questions.mjs && node scripts/validate-notes.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.87.0",

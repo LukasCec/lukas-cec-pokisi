@@ -9,6 +9,9 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
   build: {
+    // Lazily loaded study-notes chunks (weekNN) carry their PNG figures as data URIs and are
+    // fetched only when a week's notes are opened; they are expected to exceed the 500 kB default.
+    chunkSizeWarningLimit: 600,
     rolldownOptions: {
       output: {
         // Split large, rarely changing vendor code into separate cacheable chunks.

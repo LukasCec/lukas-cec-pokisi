@@ -279,7 +279,11 @@ function validateQuestion(q: Rec, err: (m: string) => void): q is Rec & Question
   return true
 }
 
-/** Validates several files together, including cross-file ID uniqueness and week duplicates. */
+/**
+ * Validates several files together, including cross-file ID uniqueness and week duplicates.
+ * Files may be keyed with a folder prefix (e.g. "exam/week01.json", "general/week01.json"):
+ * a week may appear once per folder (= per category bank), question IDs must be unique globally.
+ */
 export function validateAll(files: Record<string, unknown>): {
   banks: { file: string; bank: WeekBank }[]
   issues: ValidationIssue[]
@@ -287,15 +291,17 @@ export function validateAll(files: Record<string, unknown>): {
   const banks: { file: string; bank: WeekBank }[] = []
   const issues: ValidationIssue[] = []
   const globalIds = new Map<string, string>()
-  const weeks = new Map<number, string>()
+  const weeks = new Map<string, string>()
   for (const [file, raw] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) {
     const res = validateWeekBank(raw, file)
     issues.push(...res.issues)
     if (!res.bank) continue
     const bank = res.bank
     let ok = true
-    if (weeks.has(bank.week)) {
-      issues.push({ file, message: `Week ${bank.week} je už definovaný v ${weeks.get(bank.week)}.` })
+    const group = file.includes('/') ? file.slice(0, file.lastIndexOf('/')) : ''
+    const weekKey = `${group}|${bank.week}`
+    if (weeks.has(weekKey)) {
+      issues.push({ file, message: `Week ${bank.week} je už definovaný v ${weeks.get(weekKey)}.` })
       ok = false
     }
     for (const q of bank.questions) {
@@ -306,7 +312,7 @@ export function validateAll(files: Record<string, unknown>): {
       }
     }
     if (!ok) continue
-    weeks.set(bank.week, file)
+    weeks.set(weekKey, file)
     for (const q of bank.questions) globalIds.set(q.id, file)
     banks.push({ file, bank })
   }

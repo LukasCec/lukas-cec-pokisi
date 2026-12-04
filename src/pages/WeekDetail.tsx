@@ -1,47 +1,114 @@
-import { ChevronDown, ExternalLink, FileQuestion, GraduationCap, PlayCircle, RotateCcw, Timer } from 'lucide-react'
-import { useId, useState } from 'react'
+import { ArrowRight, BookOpenText, ExternalLink, FileQuestion, GraduationCap, Layers, Lightbulb, Target } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useStore } from '../app/StoreProvider'
-import { Button, buttonClass } from '../components/ui/Button'
-import { Collapse } from '../components/ui/Collapse'
-import { FilterGroup } from '../components/ui/FilterGroup'
+import { buttonClass } from '../components/ui/Button'
 import { EmptyState, PageHeader, Panel, ProgressBar } from '../components/ui/Panel'
-import { ALL_DIFFICULTIES, ALL_ORIGINS, ALL_TYPES, DIFFICULTY_LABELS, ORIGIN_LABELS, TYPE_LABELS, topicLabel } from '../data/labels'
-import { getWeek } from '../data/registry'
+import { POOL_DESCRIPTIONS, POOL_LABELS, getWeek, poolQuestions, type PoolKey, type WeekEntry } from '../data/registry'
+import { useNotes } from '../hooks/useNotes'
 import { useLastAttempts } from '../hooks/useStudy'
-import { useStartSession } from '../hooks/useStartSession'
-import { useUrlFilters } from '../hooks/useUrlFilters'
-import { matchesFilters } from '../lib/mixedQueue'
+import { useWeekNotesState } from '../lib/notesStorage'
 import { progressStats } from '../lib/stats'
-import type { Difficulty, Origin, Question, QuestionType } from '../types/question'
-import type { SessionFilters } from '../types/session'
 
-const FILTER_KEYS = ['topic', 'type', 'difficulty', 'origin', 'only'] as const
-const ONLY_LABELS: Record<SessionFilters['only'], string> = {
-  all: 'Všetky otázky',
-  saved: 'Iba uložené',
-  wrong: 'Iba s chybnou/čiastočnou poslednou odpoveďou',
-  unanswered: 'Iba nikdy nezodpovedané',
+const POOL_ICONS: Record<PoolKey, ReactNode> = {
+  general: <Lightbulb aria-hidden className="h-5 w-5" />,
+  exam: <Target aria-hidden className="h-5 w-5" />,
+  all: <Layers aria-hidden className="h-5 w-5" />,
 }
 
-function countBy<T extends string>(qs: readonly Question[], key: (q: Question) => T): Map<T, number> {
-  const m = new Map<T, number>()
-  for (const q of qs) m.set(key(q), (m.get(key(q)) ?? 0) + 1)
-  return m
+function PoolCard({ week, pool }: { week: WeekEntry; pool: PoolKey }) {
+  const { state } = useStore()
+  const last = useLastAttempts()
+  const qs = poolQuestions(week, pool)
+  const stats = progressStats(
+    qs.map((q) => q.id),
+    state.attempts,
+    last,
+  )
+  const empty = qs.length === 0
+  return (
+    <Panel className={`flex flex-col gap-3 ${pool === 'all' ? 'border-dashed' : ''}`}>
+      <div className="flex items-start gap-3">
+        <div className="rounded-lg bg-indigo-50 p-2 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">{POOL_ICONS[pool]}</div>
+        <div className="min-w-0">
+          <h2 className="font-semibold">{POOL_LABELS[pool]}</h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400">{POOL_DESCRIPTIONS[pool]}</p>
+        </div>
+      </div>
+      {empty ? (
+        <p className="text-sm text-slate-500 dark:text-slate-400">Pripravuje sa – otázky tejto kategórie zatiaľ neboli pridané.</p>
+      ) : (
+        <div className="space-y-2">
+          <p className="text-sm">
+            <strong className="tabular-nums">{qs.length}</strong> otázok · zodpovedané <span className="tabular-nums">{stats.answered}</span> ·
+            zvládnuté <span className="tabular-nums">{stats.mastered}</span>
+          </p>
+          <ProgressBar value={(stats.answered / qs.length) * 100} label={`Pokrytie ${POOL_LABELS[pool]} Week ${week.week}`} />
+        </div>
+      )}
+      <Link
+        to={`/week/${week.id}/practice/${pool}`}
+        className={buttonClass(empty ? 'secondary' : pool === 'all' ? 'secondary' : 'primary', 'mt-auto')}
+        aria-label={`${POOL_LABELS[pool]} – Week ${week.week}`}
+      >
+        {empty ? 'Zobraziť' : 'Trénovať / test'} <ArrowRight aria-hidden className="h-4 w-4" />
+      </Link>
+    </Panel>
+  )
 }
 
+function NotesCard({ week }: { week: WeekEntry }) {
+  const load = useNotes(week.hasNotes ? week.week : undefined)
+  const { state } = useWeekNotesState(week.week)
+  if (!week.hasNotes) {
+    return (
+      <Panel className="flex flex-col gap-3">
+        <h2 className="flex items-center gap-2 font-semibold">
+          <BookOpenText aria-hidden className="h-5 w-5 text-indigo-600 dark:text-indigo-400" /> Poznámky / Study Notes
+        </h2>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Poznámky k tomuto týždňu zatiaľ nie sú k dispozícii.</p>
+      </Panel>
+    )
+  }
+  const notes = load.status === 'ready' ? load.notes : null
+  const total = notes?.sections.length ?? 0
+  const read = notes ? notes.sections.filter((s) => state.read.includes(s.id)).length : 0
+  return (
+    <Panel className="flex flex-col gap-3 md:col-span-2 xl:col-span-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <div className="rounded-lg bg-emerald-50 p-2 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+            <BookOpenText aria-hidden className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="font-semibold">Poznámky / Study Notes</h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Kompletné učebné poznámky: vysvetlenia, kód, porovnania správneho a nesprávneho postupu, tabuľky, grafy a riešené príklady.
+            </p>
+            <p className="mt-1 text-sm" aria-live="polite">
+              {load.status === 'loading' && <span className="text-slate-500">Načítavam…</span>}
+              {load.status === 'error' && <span className="text-red-700 dark:text-red-300">Poznámky sa nepodarilo načítať.</span>}
+              {notes && (
+                <>
+                  {total} sekcií · prečítané <span className="tabular-nums">{read}</span> / {total}
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+        <Link to={`/week/${week.id}/notes`} className={buttonClass('primary', 'shrink-0')}>
+          {read > 0 ? 'Pokračovať v čítaní' : 'Otvoriť poznámky'} <ArrowRight aria-hidden className="h-4 w-4" />
+        </Link>
+      </div>
+      {notes && total > 0 && <ProgressBar value={(read / total) * 100} label={`Prečítané sekcie poznámok Week ${week.week}`} />}
+    </Panel>
+  )
+}
+
+/** Week overview: notes + separate question categories. */
 export function WeekDetail() {
   const { weekId } = useParams()
   const week = getWeek(weekId)
-  const { state, dispatch } = useStore()
-  const last = useLastAttempts()
-  const f = useUrlFilters(FILTER_KEYS)
-  const { start, dialog, error } = useStartSession()
-  const sizeId = useId()
-  const minutesId = useId()
-  const filtersId = useId()
-  // Filters panel is collapsed by default.
-  const [filtersOpen, setFiltersOpen] = useState(false)
 
   if (!week) {
     return (
@@ -58,263 +125,48 @@ export function WeekDetail() {
       <div>
         <PageHeader title={`Week ${week.week}: ${week.title}`} />
         <EmptyState icon={<GraduationCap className="h-10 w-10" />} title="Otázky zatiaľ neboli pridané">
-          Tento týždeň sa pripravuje. Keď pribudne súbor <code>week{String(week.week).padStart(2, '0')}.json</code>, otázky sa tu
-          zobrazia automaticky.
+          Tento týždeň sa pripravuje. Keď pribudnú poznámky alebo otázky (napr.{' '}
+          <code>questions/exam/week{String(week.week).padStart(2, '0')}.json</code>), zobrazia sa tu automaticky.
           {week.issues.length > 0 && <p className="mt-2 text-red-700 dark:text-red-300">Súbor existuje, ale neprešiel validáciou – pozri chybové hlásenie hore.</p>}
         </EmptyState>
       </div>
     )
   }
 
-  const qs = week.questions
-  const only = (f.getOne('only') as SessionFilters['only'] | null) ?? 'all'
-  const filters: SessionFilters = {
-    topics: f.get('topic'),
-    types: f.get('type') as QuestionType[],
-    difficulties: f.get('difficulty') as Difficulty[],
-    origins: f.get('origin') as Origin[],
-    only: only in ONLY_LABELS ? only : 'all',
-  }
-  const onlyIds = (() => {
-    if (filters.only === 'saved') return new Set(qs.filter((q) => state.saved[q.id] !== undefined).map((q) => q.id))
-    if (filters.only === 'wrong') return new Set(qs.filter((q) => last.get(q.id) && !last.get(q.id)!.fullyCorrect).map((q) => q.id))
-    if (filters.only === 'unanswered') return new Set(qs.filter((q) => !last.has(q.id)).map((q) => q.id))
-    return undefined
-  })()
-  const activeFilterCount =
-    filters.topics.length + filters.types.length + filters.difficulties.length + filters.origins.length + (filters.only !== 'all' ? 1 : 0)
-  const filtered = qs.filter((q) => matchesFilters(q, { ...filters, ids: onlyIds }))
-  const stats = progressStats(
-    qs.map((q) => q.id),
-    state.attempts,
-    last,
-  )
-  const topics = countBy(qs, (q) => q.topic)
-  const types = countBy(qs, (q) => q.type)
-  const diffs = countBy(qs, (q) => q.difficulty)
-  const origins = countBy(qs, (q) => q.origin)
-  const { settings } = state
-  const testSize = Math.min(settings.testSize, filtered.length)
-
-  const begin = (mode: 'practice' | 'test') =>
-    start({
-      mode,
-      source: { kind: 'week', weekId: week.id },
-      label: `Week ${week.week} – ${mode === 'test' ? `simulácia (${testSize})` : 'tréning'}`,
-      questions: qs,
-      filters,
-      ids: onlyIds,
-      limit: mode === 'test' ? testSize : undefined,
-      timeLimitMinutes: mode === 'test' && settings.timerEnabled ? settings.timerMinutes : null,
-    })
-
   return (
     <div className="space-y-5">
-      {dialog}
       <PageHeader title={`Week ${week.week}: ${week.title}`}>{week.description}</PageHeader>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Panel className="space-y-3 lg:col-span-2">
-          <h2 className="font-semibold">Témy</h2>
-          <ul className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
-            {[...topics].map(([t, n]) => (
-              <li key={t} className="flex justify-between gap-2 border-b border-slate-100 py-1 dark:border-slate-800">
-                <span className="min-w-0">{topicLabel(t)}</span>
-                <span className="text-slate-500 tabular-nums dark:text-slate-400">{n}</span>
+      <div className="anim-stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <NotesCard week={week} />
+        <PoolCard week={week} pool="general" />
+        <PoolCard week={week} pool="exam" />
+        <PoolCard week={week} pool="all" />
+      </div>
+      <p className="text-xs text-slate-500 dark:text-slate-400">
+        Kategórie sú oddelené: General Knowledge a Exam Practice majú vlastné testy a pokrok. All Questions je ich spojenie – každá otázka sa
+        počíta iba raz.
+      </p>
+      {week.sources.length > 0 && (
+        <Panel className="space-y-2">
+          <h2 className="font-semibold">Oficiálne zdroje týždňa</h2>
+          <ul className="space-y-1 text-sm">
+            {week.sources.map((s) => (
+              <li key={s.url}>
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-start gap-1 text-indigo-700 underline-offset-2 hover:underline dark:text-indigo-300"
+                >
+                  <ExternalLink aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  {s.title}
+                </a>
               </li>
             ))}
           </ul>
-          {week.week === 1 && <p className="text-xs text-slate-500 dark:text-slate-400">
-            Nie všetko je oficiálna téma Week 1 – „doplnková prax“ (Pandas/NumPy, OHE, ColumnTransformer, rozmery) vychádza z opisov študentov.
-          </p>}
+          <p className="text-xs text-slate-500 dark:text-slate-400">Zdroje sú metadáta týždňa, nie garantovaný zdroj každej autorskej otázky.</p>
         </Panel>
-        <Panel className="space-y-3">
-          <h2 className="font-semibold">Tvoj pokrok</h2>
-          <p className="text-sm">
-            {qs.length} otázok · zodpovedané {stats.answered} · zvládnuté {stats.mastered}
-          </p>
-          <ProgressBar value={(stats.answered / Math.max(1, qs.length)) * 100} label="Pokrytie týždňa" />
-          {week.sources.length > 0 && (
-            <>
-              <h3 className="pt-2 text-sm font-semibold">Zdroje týždňa</h3>
-              <ul className="space-y-1 text-sm">
-                {week.sources.map((s) => (
-                  <li key={s.url}>
-                    <a href={s.url} target="_blank" rel="noreferrer noopener" className="inline-flex items-start gap-1 text-indigo-700 underline-offset-2 hover:underline dark:text-indigo-300">
-                      <ExternalLink aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                      {s.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Zdroje sú metadáta týždňa, nie garantovaný zdroj každej autorskej otázky.</p>
-            </>
-          )}
-        </Panel>
-      </div>
-
-      <Panel className={filtersOpen ? 'space-y-4' : ''}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2>
-            <button
-              type="button"
-              aria-expanded={filtersOpen}
-              aria-controls={filtersId}
-              onClick={() => setFiltersOpen((v) => !v)}
-              className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
-            >
-              <ChevronDown aria-hidden className={`h-5 w-5 transition-transform duration-300 ${filtersOpen ? 'rotate-180' : ''}`} />
-              Filtre
-              {activeFilterCount > 0 && (
-                <span className="rounded-full bg-indigo-100 px-2 text-xs font-semibold text-indigo-800 tabular-nums dark:bg-indigo-950 dark:text-indigo-200">
-                  aktívne: {activeFilterCount}
-                </span>
-              )}
-            </button>
-          </h2>
-          <p className="text-sm" aria-live="polite">
-            Po filtrovaní: <strong className="tabular-nums">{filtered.length}</strong> z {qs.length} otázok
-          </p>
-        </div>
-        <Collapse open={filtersOpen} id={filtersId}>
-        <div className="space-y-4 p-0.5">
-        <FilterGroup
-          legend="Téma"
-          options={[...topics].map(([t, n]) => ({ value: t, label: topicLabel(t), count: n }))}
-          selected={filters.topics}
-          onToggle={(v) => f.toggle('topic', v)}
-        />
-        <FilterGroup
-          legend="Typ otázky"
-          options={ALL_TYPES.filter((t) => types.has(t)).map((t) => ({ value: t, label: TYPE_LABELS[t], count: types.get(t) }))}
-          selected={filters.types}
-          onToggle={(v) => f.toggle('type', v)}
-        />
-        <div className="grid gap-4 md:grid-cols-2">
-          <FilterGroup
-            legend="Obtiažnosť"
-            options={ALL_DIFFICULTIES.filter((d) => diffs.has(d)).map((d) => ({ value: d, label: DIFFICULTY_LABELS[d], count: diffs.get(d) }))}
-            selected={filters.difficulties}
-            onToggle={(v) => f.toggle('difficulty', v)}
-          />
-          <FilterGroup
-            legend="Pôvod"
-            options={ALL_ORIGINS.filter((o) => origins.has(o)).map((o) => ({ value: o, label: ORIGIN_LABELS[o], count: origins.get(o) }))}
-            selected={filters.origins}
-            onToggle={(v) => f.toggle('origin', v)}
-          />
-        </div>
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="text-sm">
-            <span className="mb-1 block text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">Výber</span>
-            <select
-              value={filters.only}
-              onChange={(e) => f.set('only', e.target.value === 'all' ? null : e.target.value)}
-              className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-900"
-            >
-              {Object.entries(ONLY_LABELS).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </label>
-          {f.active && (
-            <Button variant="ghost" onClick={f.reset}>
-              <RotateCcw aria-hidden className="h-4 w-4" /> Zrušiť filtre
-            </Button>
-          )}
-        </div>
-        </div>
-        </Collapse>
-      </Panel>
-
-      {filtered.length === 0 ? (
-        <EmptyState title="Filtru nezodpovedá žiadna otázka">
-          Skús zmeniť alebo zrušiť filtre.
-          <div className="mt-3">
-            <Button onClick={f.reset}>Zrušiť filtre</Button>
-          </div>
-        </EmptyState>
-      ) : (
-        <div className="anim-stagger grid gap-4 md:grid-cols-2">
-          <Panel className="flex flex-col gap-3">
-            <h2 className="flex items-center gap-2 font-semibold">
-              <PlayCircle aria-hidden className="h-5 w-5 text-indigo-600 dark:text-indigo-400" /> Trénovať
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              Všetkých {filtered.length} vybraných otázok. Každú vyhodnotíš tlačidlom a hneď uvidíš vysvetlenie.
-            </p>
-            <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="h-4 w-4 accent-indigo-600"
-                checked={settings.shuffleQuestions}
-                onChange={(e) => dispatch({ type: 'setSettings', patch: { shuffleQuestions: e.target.checked } })}
-              />
-              Premiešať poradie (inak poradie z banky; rovnaké formy nejdú po sebe, ak sa dá)
-            </label>
-            <Button variant="primary" className="mt-auto" onClick={() => begin('practice')}>
-              Začať tréning
-            </Button>
-          </Panel>
-          <Panel className="flex flex-col gap-3">
-            <h2 className="flex items-center gap-2 font-semibold">
-              <Timer aria-hidden className="h-5 w-5 text-indigo-600 dark:text-indigo-400" /> Simulácia testu
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              Riešenia až po odovzdaní. Vyvážený výber naprieč témami. Počet a časovač sú tréningové návrhy, nie oficiálne pravidlá Moodle.
-            </p>
-            <div className="flex flex-wrap items-end gap-3">
-              <label htmlFor={sizeId} className="text-sm">
-                <span className="mb-1 block">Počet otázok</span>
-                <input
-                  id={sizeId}
-                  type="number"
-                  min={1}
-                  max={filtered.length}
-                  value={settings.testSize}
-                  onChange={(e) => {
-                    const n = Math.round(Number(e.target.value))
-                    if (Number.isFinite(n) && n >= 1) dispatch({ type: 'setSettings', patch: { testSize: Math.min(n, 500) } })
-                  }}
-                  className="min-h-11 w-24 rounded-lg border border-slate-300 bg-white px-3 tabular-nums dark:border-slate-700 dark:bg-slate-900"
-                />
-              </label>
-              <label className="flex min-h-11 items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 accent-indigo-600"
-                  checked={settings.timerEnabled}
-                  onChange={(e) => dispatch({ type: 'setSettings', patch: { timerEnabled: e.target.checked } })}
-                />
-                Časovač
-              </label>
-              {settings.timerEnabled && (
-                <label htmlFor={minutesId} className="text-sm">
-                  <span className="mb-1 block">Minút</span>
-                  <input
-                    id={minutesId}
-                    type="number"
-                    min={1}
-                    max={600}
-                    value={settings.timerMinutes}
-                    onChange={(e) => {
-                      const n = Math.round(Number(e.target.value))
-                      if (Number.isFinite(n) && n >= 1) dispatch({ type: 'setSettings', patch: { timerMinutes: Math.min(n, 600) } })
-                    }}
-                    className="min-h-11 w-24 rounded-lg border border-slate-300 bg-white px-3 tabular-nums dark:border-slate-700 dark:bg-slate-900"
-                  />
-                </label>
-              )}
-            </div>
-            <Button variant="primary" className="mt-auto" onClick={() => begin('test')}>
-              Začať simuláciu ({testSize} {testSize === 1 ? 'otázka' : testSize < 5 ? 'otázky' : 'otázok'})
-            </Button>
-          </Panel>
-        </div>
       )}
-      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
       <p className="text-sm">
         <Link to="/" className={buttonClass('ghost', '-ml-3')}>
           ← Späť na prehľad

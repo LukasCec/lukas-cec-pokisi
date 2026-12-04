@@ -1,4 +1,4 @@
-// Question bank contract (schemaVersion 1). Mirrors src/data/weeks/weekNN.json.
+// Question bank contract (schemaVersion 1). Mirrors src/data/questions/{exam,general}/weekNN.json.
 
 export type Difficulty = 'easy' | 'medium' | 'hard'
 export type Origin = 'course_inspired' | 'discord_inspired' | 'original' | 'experiment'

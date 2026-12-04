@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { DIFFICULTY_LABELS, TYPE_LABELS, topicLabel } from '../../data/labels'
+import { getQuestionCategory } from '../../data/registry'
 import type { Question } from '../../types/question'
 import { Chip } from '../ui/Panel'
 import { BookmarkButton } from './BookmarkButton'
@@ -25,6 +26,7 @@ export function QuestionMeta({ question, weekLabel, position, right }: Props) {
         )}
         <div className="flex flex-wrap gap-1.5">
           {weekLabel && <Chip>{weekLabel}</Chip>}
+          {getQuestionCategory(question.id) === 'general_knowledge' && <Chip>General Knowledge</Chip>}
           <Chip>{topicLabel(question.topic)}</Chip>
           <Chip>{DIFFICULTY_LABELS[question.difficulty]}</Chip>
           <Chip>{TYPE_LABELS[question.type]}</Chip>

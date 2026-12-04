@@ -122,6 +122,11 @@ export function Dashboard() {
                       <p className="text-sm text-slate-600 dark:text-slate-400">
                         {w.questions.length} otázok · zodpovedané {ws.answered} · zvládnuté {ws.mastered}
                       </p>
+                      <p className="flex flex-wrap gap-1.5 text-xs">
+                        {w.hasNotes && <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Poznámky</span>}
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700 dark:bg-slate-800 dark:text-slate-300">General Knowledge {w.general.length}</span>
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Exam Practice {w.exam.length}</span>
+                      </p>
                       <ProgressBar value={(ws.answered / Math.max(1, ws.total)) * 100} label={`Pokrytie Week ${w.week}`} />
                     </div>
                   )}

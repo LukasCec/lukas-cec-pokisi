@@ -12,7 +12,7 @@ import { EmptyState, Panel } from '../components/ui/Panel'
 import { getQuestion, getQuestionWeek, getWeek } from '../data/registry'
 import { formatDuration, useNow } from '../hooks/useNow'
 import { useStartSession } from '../hooks/useStartSession'
-import { optionOrdersFor } from '../lib/session'
+import { optionOrdersFor, sourceReturnPath } from '../lib/session'
 import { deriveSeed } from '../lib/rng'
 import { answerProgress, emptyAnswer, isAnswerEmpty, scoreQuestion } from '../lib/scoring'
 import type { Answer, AttemptRecord } from '../types/attempt'
@@ -39,14 +39,14 @@ export function Practice() {
         <EmptyState title="Žiadny aktívny pokus pre tento výber">
           {session && <p className="mb-3">Aktívny je iný pokus: „{session.label}“.</p>}
           <div className="flex flex-wrap justify-center gap-2">
-            {week && !week.pending && (
+            {week && week.questions.length > 0 && (
               <Button
                 variant="primary"
                 onClick={() =>
                   start({
                     mode: 'practice',
-                    source: { kind: 'week', weekId: week.id },
-                    label: `Week ${week.week} – tréning`,
+                    source: { kind: 'week', weekId: week.id, pool: 'all' },
+                    label: `Week ${week.week} · All Questions – tréning`,
                     questions: week.questions,
                     filters: { topics: [], types: [], difficulties: [], origins: [], only: 'all' },
                   })
@@ -56,7 +56,7 @@ export function Practice() {
               </Button>
             )}
             <Link to={week ? `/week/${week.id}` : '/'} className={buttonClass('secondary')}>
-              {week ? 'Nastaviť filtre' : 'Späť na prehľad'}
+              {week ? 'Vybrať kategóriu a filtre' : 'Späť na prehľad'}
             </Link>
           </div>
         </EmptyState>
@@ -295,7 +295,7 @@ function SessionRunner({ session }: { session: ActiveSession }) {
                   isLast
                     ? isTest
                       ? setConfirm('submit')
-                      : navigate(session.source.kind === 'week' ? `/week/${session.source.weekId}` : `/${session.source.kind}`)
+                      : navigate(sourceReturnPath(session.source))
                     : goTo(index + 1)
                 }
                 aria-label={isLast ? (isTest ? 'Odovzdať test' : 'Dokončiť tréning') : 'Ďalšia otázka'}

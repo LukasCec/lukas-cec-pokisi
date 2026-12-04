@@ -23,7 +23,11 @@ export interface SessionFilters {
   only: 'all' | 'saved' | 'wrong' | 'unanswered'
 }
 
-export type SessionSource = { kind: 'week'; weekId: string } | { kind: 'saved' } | { kind: 'review' }
+/**
+ * Where a session came from. `pool` = practice pool of the week (general | exam | all);
+ * missing in sessions saved before categories existed (those used the Exam Practice bank).
+ */
+export type SessionSource = { kind: 'week'; weekId: string; pool?: 'general' | 'exam' | 'all' } | { kind: 'saved' } | { kind: 'review' }
 
 export interface ActiveSession {
   id: string

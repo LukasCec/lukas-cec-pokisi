@@ -12,6 +12,7 @@ import { getQuestion, getQuestionWeek, getWeek } from '../data/registry'
 import { formatDuration } from '../hooks/useNow'
 import { useStartSession } from '../hooks/useStartSession'
 import { scoreQuestion, summarize } from '../lib/scoring'
+import { sourceReturnPath } from '../lib/session'
 import type { ActiveSession } from '../types/session'
 import type { Question } from '../types/question'
 
@@ -125,7 +126,7 @@ export function TestSummary({ session }: { session: ActiveSession }) {
             <RefreshCw aria-hidden className="h-4 w-4" /> Trénovať chyby z testu
           </Button>
           {week && (
-            <Link to={`/week/${week.id}`} className={buttonClass('secondary')}>
+            <Link to={sourceReturnPath(session.source)} className={buttonClass('secondary')}>
               Nová simulácia / filtre
             </Link>
           )}

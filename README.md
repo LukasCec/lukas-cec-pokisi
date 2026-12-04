@@ -24,7 +24,9 @@ npm run preview             # náhľad buildu
 npm test                    # Vitest + React Testing Library
 npm run typecheck           # tsc -b
 npm run lint                # ESLint
-npm run validate:questions  # validácia všetkých src/data/weeks/week*.json
+npm run validate:questions  # validácia všetkých otázkových bánk (exam + general)
+npm run validate:notes      # validácia poznámok (kontrakt study-notes v1)
+npm run validate            # oboje
 ```
 
 ## Technológie
@@ -43,18 +45,23 @@ back/forward aj priamy odkaz na otázku bez akejkoľvek konfigurácie servera. B
 ```
 src/
   app/          App (router), StoreProvider (Context + reducer, perzistencia), store.ts (čistý reducer), ErrorBoundary
-  data/         weeks/week01–03.json, registry.ts (import.meta.glob), validate.ts (runtime validácia), catalog.ts, labels.ts
-  types/        Question (discriminated union), Attempt, Session
+  data/         questions/exam/weekNN.json   – Exam Practice (pôvodné banky, nezmenené)
+                questions/general/weekNN.json – General Knowledge (samostatné banky, voliteľné)
+                notes/weekNN.json            – študijné poznámky (lazy chunk na týždeň)
+                registry.ts (kategória = priečinok banky), notes.ts (lazy loader), validate.ts, validateNotes.ts, catalog.ts, labels.ts
+  types/        Question (discriminated union), Attempt, Session, StudyNotes (bloky + RichText)
   components/
     layout/     AppLayout (ľavá navigácia / mobilná lišta), NoticeBar
     quiz/       QuestionCard, ChoiceQuestion, CodeFillQuestion, InlineCodeSelect, CodeLines, ShortAnswerQuestion,
                 ChartView, DataTable, ExplanationAccordion, QuestionNavigator, BookmarkButton, …
-    ui/         Button, Panel, ConfirmDialog, StatusBadge, FilterGroup
-  pages/        Dashboard, WeekDetail, Practice (+ TestSummary), QuestionPage, Saved, Review, Settings
-  lib/          scoring, normalizeAnswer, mixedQueue, session, storage, stats, rng, pythonTokens
+    notes/      NotesBlockRenderer (switch podľa type), RichText, ImageLightbox
+    week/       PoolTabs (Poznámky / General Knowledge / Exam Practice / All Questions)
+    ui/         Button, Panel, ConfirmDialog, StatusBadge, FilterGroup, Collapse
+  pages/        Dashboard, WeekDetail (prehľad týždňa), WeekNotes, WeekPractice, Practice (+ TestSummary), QuestionPage, Saved, Review, Settings
+  lib/          scoring, normalizeAnswer, mixedQueue, session, storage, notesStorage, notesIndex (TOC + hľadanie), stats, rng, pythonTokens
   hooks/        useStartSession, useNow (časovač z deadline), useTheme, useUrlFilters, useStudy
   tests/        unit + komponentové + integračné testy
-scripts/validate-questions.mjs
+scripts/validate-questions.mjs, scripts/validate-notes.mjs
 ```
 
 ## Cesty
@@ -62,18 +69,28 @@ scripts/validate-questions.mjs
 | Cesta | Obsah |
 |---|---|
 | `#/` | prehľad, pokračovanie v pokuse, súhrn pokroku, karty týždňov |
-| `#/week/:weekId` | témy, filtre (téma/typ/obtiažnosť/pôvod/uložené/chybné/nezodpovedané), Trénovať / Simulácia testu |
+| `#/week/:weekId` | prehľad týždňa: Poznámky, General Knowledge, Exam Practice, All Questions – počty a pokrok zvlášť |
+| `#/week/:weekId/notes` | študijné poznámky (TOC, hľadanie, zbaliteľné sekcie); `?s=<sectionId>` otvorí konkrétnu sekciu |
+| `#/week/:weekId/practice/:pool` | `:pool` = `general` \| `exam` \| `all`: témy, filtre, Trénovať / Simulácia testu len z daného poolu |
 | `#/practice/:weekId` | aktívny pokus (`:weekId` = číslo týždňa, `saved` alebo `review`) |
 | `#/question/:id` | samostatná otázka podľa stabilného ID, napr. `#/question/w01-004` |
 | `#/saved` | uložené otázky (vyhľadávanie, filtre, zoradenie – filtre sú v URL) |
 | `#/review` | otázky s poslednou chybnou/čiastočnou odpoveďou, prípadne nikdy nezodpovedané |
 | `#/settings` | téma, miešanie, bodovanie, zalamovanie kódu, export/import, reset |
 
+## Kategórie otázok a poznámky
+
+- Kategóriu určuje **iba zdrojová banka** (priečinok `questions/exam` alebo `questions/general`), nie obtiažnosť, typ ani téma.
+- All Questions je dynamické zjednotenie oboch bánk podľa ID; štatistiky sa počítajú podľa `question.id`, nič sa nepočíta dvakrát.
+- Rovnaké ID v dvoch bankách sa nahlási ako chyba a druhý súbor sa nenačíta (nič sa potichu neprepíše).
+- Test v General Knowledge nikdy nedopĺňa otázky z Exam Practice – pri menšom poole je test kratší.
+- Poznámky: `src/data/notes/weekNN.json` (obrázky ako PNG data URI v `assets`). Každý týždeň je samostatný lazy chunk, nič z toho nie je v hlavnom bundli.
+
 ## Ako pridať nový týždeň (napr. `week04.json`)
 
 Quiz renderer ani žiadny iný kód netreba meniť.
 
-1. Vytvor `src/data/weeks/week04.json` s rovnakou schémou ako `week01.json`:
+1. Vytvor `src/data/questions/exam/week04.json` (prípadne `questions/general/week04.json`, `notes/week04.json`) s rovnakou schémou ako `week01.json`:
    ```json
    {
      "schemaVersion": 1,
@@ -134,6 +151,7 @@ Kľúče v `localStorage` (verzované obálkou `{ v: 1, data }`):
 | `pokisi:v1:attempts` | odovzdané výsledky: `questionId, attemptId, answer, score, fullyCorrect, status, answeredAt, scoringMode, mode` |
 | `pokisi:v1:active` | rozpracovaný pokus: režim, výber, poradie, poradie možností/ponúk, index, rozpracované odpovede, vyhodnotené, označené, seed, `startedAt`, `deadline` |
 | `pokisi:v1:settings` | téma, miešanie, bodovanie, zalamovanie kódu, veľkosť testu, časovač |
+| `pokisi.notes.v1` | poznámky: `{ v: 1, weeks: { [week]: { open, read, last } } }` – iba ID sekcií, nikdy obsah ani obrázky |
 
 Poškodené dáta → bezpečné predvolené hodnoty + upozornenie (bez pádu). Chyby `QuotaExceededError`/`SecurityError` sa zobrazia ako varovanie.
 Neznáme ID (po úprave banky) sa v UI ignorujú. Zmeny z inej karty sa synchronizujú cez `storage` event.

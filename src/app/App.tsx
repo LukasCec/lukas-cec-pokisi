@@ -10,6 +10,8 @@ import { Review } from '../pages/Review'
 import { Saved } from '../pages/Saved'
 import { Settings } from '../pages/Settings'
 import { WeekDetail } from '../pages/WeekDetail'
+import { WeekNotes } from '../pages/WeekNotes'
+import { WeekPractice } from '../pages/WeekPractice'
 import { ErrorBoundary } from './ErrorBoundary'
 import { StoreProvider, useStore } from './StoreProvider'
 
@@ -56,6 +58,8 @@ export function AppRoutes() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/week/:weekId" element={<WeekDetail />} />
+          <Route path="/week/:weekId/notes" element={<WeekNotes />} />
+          <Route path="/week/:weekId/practice/:pool" element={<WeekPractice />} />
           <Route path="/practice/:weekId" element={<Practice />} />
           <Route path="/question/:id" element={<QuestionPage />} />
           <Route path="/saved" element={<Saved />} />

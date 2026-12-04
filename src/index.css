@@ -169,3 +169,10 @@
   min-height: 0;
   overflow: hidden;
 }
+
+/* Search result target in study notes: brief outline pulse. */
+@keyframes notes-flash {
+  0%, 60% { box-shadow: 0 0 0 3px rgb(245 158 11 / 0.75); }
+  100% { box-shadow: 0 0 0 3px rgb(245 158 11 / 0); }
+}
+.notes-flash { animation: notes-flash 1.8s ease-out; }
