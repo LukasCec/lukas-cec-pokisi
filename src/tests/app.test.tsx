@@ -43,7 +43,7 @@ describe('dashboard', () => {
   it('shows week 1 count and "pripravuje sa" weeks without start buttons', () => {
     renderApp('#/')
     expect(screen.getByRole('heading', { name: 'POK-ISI Study Lab', level: 1 })).toBeInTheDocument()
-    expect(screen.getByText('88 otázok · zodpovedané 0 · zvládnuté 0')).toBeInTheDocument()
+    expect(screen.getByText('128 otázok · zodpovedané 0 · zvládnuté 0')).toBeInTheDocument()
     expect(screen.getAllByText('Pripravuje sa – otázky zatiaľ neboli pridané.')).toHaveLength(6)
   })
 
@@ -58,7 +58,7 @@ describe('dashboard', () => {
     localStorage.setItem(KEYS.active, '"oops"')
     renderApp('#/')
     expect(screen.getByText(/poškodené/)).toBeInTheDocument()
-    expect(screen.getByText('88 otázok · zodpovedané 0 · zvládnuté 0')).toBeInTheDocument()
+    expect(screen.getByText('128 otázok · zodpovedané 0 · zvládnuté 0')).toBeInTheDocument()
   })
 })
 

@@ -1,0 +1,1276 @@
+{
+  "schemaVersion": 1,
+  "week": 1,
+  "title": "Validácia a únik dát",
+  "description": "Doplnková banka základných otázok (General Knowledge).",
+  "sources": [
+    {
+      "title": "POK-ISI — Cvičenie 1",
+      "url": "https://pok-isi.fei.tuke.sk/01-validacia-leakage.html"
+    },
+    {
+      "title": "Scikit-learn — train_test_split",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html"
+    },
+    {
+      "title": "Scikit-learn — OneHotEncoder (doplnková prax)",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html"
+    },
+    {
+      "title": "Scikit-learn — TimeSeriesSplit",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html"
+    }
+  ],
+  "questions": [
+    {
+      "id": "w01-gk-001",
+      "type": "theory_single",
+      "topic": "target_leakage",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Čo znamená data leakage?",
+      "explanation": "Hodnotenie už nie je nezávislé.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o3",
+          "text": "Model trénuje pomaly",
+          "explanation": "Rýchlosť nie je definícia úniku."
+        },
+        {
+          "id": "o1",
+          "text": "Model využíva informáciu, ktorá pri predikcii nemá byť dostupná",
+          "explanation": "Hodnotenie už nie je nezávislé."
+        },
+        {
+          "id": "o2",
+          "text": "Model má málo príznakov",
+          "explanation": "Malý počet príznakov nie je únik."
+        },
+        {
+          "id": "o4",
+          "text": "Model má vysokú chybu",
+          "explanation": "Únik môže naopak chybu umelo znížiť."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-002",
+      "type": "true_false",
+      "topic": "target_leakage",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Ak je cnt = casual + registered, obidva sčítance nesmieme použiť pri predikcii cnt pred výpožičkami.",
+      "explanation": "Obsahujú informáciu o výsledku, ktorá v čase predikcie nie je známa.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Správne. Obsahujú informáciu o výsledku, ktorá v čase predikcie nie je známa."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Nesprávne. Obsahujú informáciu o výsledku, ktorá v čase predikcie nie je známa."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-003",
+      "type": "theory_multi",
+      "topic": "preprocessing",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Ktoré operácie sa majú naučiť iba z trénovacích dát?",
+      "explanation": "Učí sa priemer a odchýlku. Učí sa kategórie. Učí sa náhradné hodnoty.",
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o3"
+      ],
+      "options": [
+        {
+          "id": "o2",
+          "text": "OneHotEncoder.fit",
+          "explanation": "Učí sa kategórie."
+        },
+        {
+          "id": "o4",
+          "text": "Výpočet accuracy na teste",
+          "explanation": "Hodnotenie sa vykonáva na teste až po tréningu."
+        },
+        {
+          "id": "o3",
+          "text": "Imputer.fit",
+          "explanation": "Učí sa náhradné hodnoty."
+        },
+        {
+          "id": "o1",
+          "text": "StandardScaler.fit",
+          "explanation": "Učí sa priemer a odchýlku."
+        }
+      ],
+      "instruction": "select_true"
+    },
+    {
+      "id": "w01-gk-004",
+      "type": "code_single",
+      "topic": "data_shapes",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Aký shape má y?",
+      "code": "y = df['target']\n# df má 100 riadkov",
+      "explanation": "Jedna dvojica hranatých zátvoriek vracia Series.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o3",
+          "text": "(1, 100)",
+          "explanation": "Riadky sa netransponujú."
+        },
+        {
+          "id": "o1",
+          "text": "(100,)",
+          "explanation": "Jedna dvojica hranatých zátvoriek vracia Series."
+        },
+        {
+          "id": "o2",
+          "text": "(100, 1)",
+          "explanation": "Taký tvar má df[['target']]."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-005",
+      "type": "theory_single",
+      "topic": "preprocessing",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Na čo slúži StandardScaler?",
+      "explanation": "Typicky odčíta priemer a delí smerodajnou odchýlkou.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o4",
+          "text": "Na kódovanie textu",
+          "explanation": "Na to slúži napr. OneHotEncoder."
+        },
+        {
+          "id": "o1",
+          "text": "Na centrovanie a škálovanie príznakov",
+          "explanation": "Typicky odčíta priemer a delí smerodajnou odchýlkou."
+        },
+        {
+          "id": "o2",
+          "text": "Na výber tried",
+          "explanation": "Nepracuje ako klasifikátor."
+        },
+        {
+          "id": "o3",
+          "text": "Na odstránenie duplicít",
+          "explanation": "To robí drop_duplicates."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-006",
+      "type": "true_false",
+      "topic": "pipeline",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Pipeline sama od seba odstráni každý príznak spôsobujúci target leakage.",
+      "explanation": "Pipeline vykoná len definované kroky; nevie, kedy je informácia dostupná.",
+      "correctOptionIds": [
+        "o2"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Nesprávne. Pipeline vykoná len definované kroky; nevie, kedy je informácia dostupná."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Správne. Pipeline vykoná len definované kroky; nevie, kedy je informácia dostupná."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-007",
+      "type": "theory_multi",
+      "topic": "pipeline",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Čo platí o Pipeline?",
+      "explanation": "Kroky nadväzujú na seba. Každá kópia sa učí z príslušného tréningu. Sprístupňuje pomenované kroky.",
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o3"
+      ],
+      "options": [
+        {
+          "id": "o2",
+          "text": "Umožňuje korektné fitovanie v každom CV folde",
+          "explanation": "Každá kópia sa učí z príslušného tréningu."
+        },
+        {
+          "id": "o1",
+          "text": "Spája transformácie a model",
+          "explanation": "Kroky nadväzujú na seba."
+        },
+        {
+          "id": "o4",
+          "text": "Vždy automaticky delí dáta podľa pacientov",
+          "explanation": "Skupiny rieši splitter."
+        },
+        {
+          "id": "o3",
+          "text": "Má atribút named_steps",
+          "explanation": "Sprístupňuje pomenované kroky."
+        }
+      ],
+      "instruction": "select_true"
+    },
+    {
+      "id": "w01-gk-008",
+      "type": "code_single",
+      "topic": "data_shapes",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Koľko vzoriek bude v teste?",
+      "code": "train_test_split(X, y, test_size=0.2)\n# len(X) = 100",
+      "explanation": "Dvadsať percent zo 100.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o2",
+          "text": "80",
+          "explanation": "To je tréning."
+        },
+        {
+          "id": "o1",
+          "text": "20",
+          "explanation": "Dvadsať percent zo 100."
+        },
+        {
+          "id": "o3",
+          "text": "5",
+          "explanation": "To nie je počet testovacích vzoriek."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-009",
+      "type": "theory_single",
+      "topic": "group_leakage",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Čo je skupinový únik?",
+      "explanation": "Model môže využiť jej identitu.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "Merania tej istej osoby sú v tréningu aj teste pri hodnotení nových osôb",
+          "explanation": "Model môže využiť jej identitu."
+        },
+        {
+          "id": "o3",
+          "text": "Použijeme skupiny pri splite",
+          "explanation": "To je spôsob prevencie."
+        },
+        {
+          "id": "o4",
+          "text": "Model obsahuje viac tried",
+          "explanation": "Nesúvisí s únikom."
+        },
+        {
+          "id": "o2",
+          "text": "Všetky osoby majú rovnaký vek",
+          "explanation": "Samotný vek nie je definícia úniku."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-010",
+      "type": "true_false",
+      "topic": "group_leakage",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "stratify=y v train_test_split automaticky zabezpečí oddelenie pacientov.",
+      "explanation": "Stratifikácia rieši pomer tried, nie príslušnosť k skupine.",
+      "correctOptionIds": [
+        "o2"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Nesprávne. Stratifikácia rieši pomer tried, nie príslušnosť k skupine."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Správne. Stratifikácia rieši pomer tried, nie príslušnosť k skupine."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-011",
+      "type": "theory_multi",
+      "topic": "group_leakage",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Ktoré metódy rešpektujú skupiny v rámci jedného rozdelenia?",
+      "explanation": "Rozdeľuje skupiny. Skupina je v jednom validačnom folde. Zároveň sa snaží vyvážiť triedy.",
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o3"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "GroupShuffleSplit",
+          "explanation": "Rozdeľuje skupiny."
+        },
+        {
+          "id": "o4",
+          "text": "KFold",
+          "explanation": "Bez group pravidla môže skupiny rozdeliť."
+        },
+        {
+          "id": "o2",
+          "text": "GroupKFold",
+          "explanation": "Skupina je v jednom validačnom folde."
+        },
+        {
+          "id": "o3",
+          "text": "StratifiedGroupKFold",
+          "explanation": "Zároveň sa snaží vyvážiť triedy."
+        }
+      ],
+      "instruction": "select_true"
+    },
+    {
+      "id": "w01-gk-012",
+      "type": "code_single",
+      "topic": "group_leakage",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Čo vypíše kód?",
+      "code": "a = {'P1', 'P2'}\nb = {'P2', 'P3'}\nprint(len(a & b))",
+      "explanation": "Spoločný je P2.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o2",
+          "text": "2",
+          "explanation": "To je veľkosť každej množiny."
+        },
+        {
+          "id": "o3",
+          "text": "3",
+          "explanation": "To je veľkosť zjednotenia."
+        },
+        {
+          "id": "o1",
+          "text": "1",
+          "explanation": "Spoločný je P2."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-013",
+      "type": "theory_single",
+      "topic": "nested_cv",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Na čo slúži inner CV?",
+      "explanation": "Vyberá konfiguráciu iba na outer tréningu.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o4",
+          "text": "Na odstraňovanie časových dát",
+          "explanation": "To nie je účel."
+        },
+        {
+          "id": "o2",
+          "text": "Na finálne nezávislé hodnotenie",
+          "explanation": "To je outer CV."
+        },
+        {
+          "id": "o1",
+          "text": "Na ladenie hyperparametrov",
+          "explanation": "Vyberá konfiguráciu iba na outer tréningu."
+        },
+        {
+          "id": "o3",
+          "text": "Na predikciu bez tréningu",
+          "explanation": "Modely sa trénujú."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-014",
+      "type": "true_false",
+      "topic": "nested_cv",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Vonkajšie testovacie dáta sa pri Nested CV používajú na výber C.",
+      "explanation": "Výber C sa robí vo vnútornom cykle iba z outer tréningu.",
+      "correctOptionIds": [
+        "o2"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Nesprávne. Výber C sa robí vo vnútornom cykle iba z outer tréningu."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Správne. Výber C sa robí vo vnútornom cykle iba z outer tréningu."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-015",
+      "type": "theory_multi",
+      "topic": "nested_cv",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Čo patrí medzi hyperparametre?",
+      "explanation": "Nastavuje silu regularizácie. Nastavuje počet stromov. Nastavuje penalizáciu.",
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o3"
+      ],
+      "options": [
+        {
+          "id": "o4",
+          "text": "coef_",
+          "explanation": "Koeficienty sa naučia počas fit."
+        },
+        {
+          "id": "o3",
+          "text": "alpha v Ridge",
+          "explanation": "Nastavuje penalizáciu."
+        },
+        {
+          "id": "o2",
+          "text": "n_estimators v RandomForestClassifier",
+          "explanation": "Nastavuje počet stromov."
+        },
+        {
+          "id": "o1",
+          "text": "C v LogisticRegression",
+          "explanation": "Nastavuje silu regularizácie."
+        }
+      ],
+      "instruction": "select_true"
+    },
+    {
+      "id": "w01-gk-016",
+      "type": "code_single",
+      "topic": "nested_cv",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Koľko kombinácií vznikne?",
+      "code": "grid = {'clf__C': [0.1, 1, 10], 'clf__class_weight': [None, 'balanced']}",
+      "explanation": "Tri krát dva.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o3",
+          "text": "3",
+          "explanation": "Ignorovalo by to druhý parameter."
+        },
+        {
+          "id": "o2",
+          "text": "5",
+          "explanation": "Hodnoty sa násobia, nesčítavajú."
+        },
+        {
+          "id": "o1",
+          "text": "6",
+          "explanation": "Tri krát dva."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-017",
+      "type": "theory_single",
+      "topic": "nested_cv",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Čo obsahuje best_params_?",
+      "explanation": "Slovník konfigurácie vybranej podľa CV.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o2",
+          "text": "Všetky predikcie",
+          "explanation": "Na tie je predict."
+        },
+        {
+          "id": "o4",
+          "text": "Počet riadkov",
+          "explanation": "Nie je účelom atribútu."
+        },
+        {
+          "id": "o1",
+          "text": "Najlepšie hyperparametre",
+          "explanation": "Slovník konfigurácie vybranej podľa CV."
+        },
+        {
+          "id": "o3",
+          "text": "Naučené váhy modelu",
+          "explanation": "Tie sú napr. v coef_."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-018",
+      "type": "true_false",
+      "topic": "nested_cv",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "cross_val_score s cv=5 vráti päť skóre.",
+      "explanation": "Každé skóre patrí jednému validačnému foldu.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Správne. Každé skóre patrí jednému validačnému foldu."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Nesprávne. Každé skóre patrí jednému validačnému foldu."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-019",
+      "type": "theory_multi",
+      "topic": "nested_cv",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Čo platí pri GridSearchCV s refit=True a jednou metrikou?",
+      "explanation": "Každú vyhodnotí cez CV. Použije všetky dáta odovzdané do fit. Nie je to nezávislý finálny test.",
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o3"
+      ],
+      "options": [
+        {
+          "id": "o4",
+          "text": "n_jobs=-1 pridáva foldy",
+          "explanation": "Mení paralelizáciu, nie počet foldov."
+        },
+        {
+          "id": "o1",
+          "text": "Skúša zadané kombinácie",
+          "explanation": "Každú vyhodnotí cez CV."
+        },
+        {
+          "id": "o3",
+          "text": "best_score_ je priemerné CV skóre víťaza",
+          "explanation": "Nie je to nezávislý finálny test."
+        },
+        {
+          "id": "o2",
+          "text": "Najlepšiu konfiguráciu pretrénuje",
+          "explanation": "Použije všetky dáta odovzdané do fit."
+        }
+      ],
+      "instruction": "select_true"
+    },
+    {
+      "id": "w01-gk-020",
+      "type": "code_single",
+      "topic": "nested_cv",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Koľko fitov počas ladenia bez refit?",
+      "code": "# 4 konfigurácie, 3 inner foldy, 5 outer foldov\nn_fits = 4 * 3 * 5",
+      "explanation": "Každá kombinácia v každom inner a outer folde.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o2",
+          "text": "12",
+          "explanation": "To je jeden outer fold."
+        },
+        {
+          "id": "o3",
+          "text": "65",
+          "explanation": "To zahŕňa päť refitov."
+        },
+        {
+          "id": "o1",
+          "text": "60",
+          "explanation": "Každá kombinácia v každom inner a outer folde."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-021",
+      "type": "theory_single",
+      "topic": "time_series",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Prečo sa používa TimeSeriesSplit?",
+      "explanation": "Budúcnosť nesmie informovať predikciu minulosti.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "Aby tréning predchádzal testu v časovom poradí",
+          "explanation": "Budúcnosť nesmie informovať predikciu minulosti."
+        },
+        {
+          "id": "o4",
+          "text": "Aby sa odstránili všetky duplicity",
+          "explanation": "Nerobí čistenie."
+        },
+        {
+          "id": "o2",
+          "text": "Aby sa vyvážili triedy",
+          "explanation": "Nestratifikuje."
+        },
+        {
+          "id": "o3",
+          "text": "Aby sa náhodne premiešali dáta",
+          "explanation": "Nemieša ich."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-022",
+      "type": "true_false",
+      "topic": "time_series",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "TimeSeriesSplit automaticky zoradí DataFrame podľa dátumu.",
+      "explanation": "Používa poradie riadkov; chronologické zoradenie zabezpečíme vopred.",
+      "correctOptionIds": [
+        "o2"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Nesprávne. Používa poradie riadkov; chronologické zoradenie zabezpečíme vopred."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Správne. Používa poradie riadkov; chronologické zoradenie zabezpečíme vopred."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-023",
+      "type": "theory_multi",
+      "topic": "time_series",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Ktoré parametre má TimeSeriesSplit?",
+      "explanation": "Počet rozdelení. Odstup medzi tréningom a testom. Limit tréningového okna.",
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o3"
+      ],
+      "options": [
+        {
+          "id": "o4",
+          "text": "stratify",
+          "explanation": "Nie je argumentom tejto triedy."
+        },
+        {
+          "id": "o3",
+          "text": "max_train_size",
+          "explanation": "Limit tréningového okna."
+        },
+        {
+          "id": "o2",
+          "text": "gap",
+          "explanation": "Odstup medzi tréningom a testom."
+        },
+        {
+          "id": "o1",
+          "text": "n_splits",
+          "explanation": "Počet rozdelení."
+        }
+      ],
+      "instruction": "select_true"
+    },
+    {
+      "id": "w01-gk-024",
+      "type": "code_single",
+      "topic": "time_series",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Koľko testovacích vzoriek na fold pri default test_size?",
+      "code": "tscv = TimeSeriesSplit(n_splits=4)\n# 100 vzoriek",
+      "explanation": "floor(100 / (4+1)).",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o3",
+          "text": "80",
+          "explanation": "To nie je veľkosť testu."
+        },
+        {
+          "id": "o2",
+          "text": "25",
+          "explanation": "Menovateľ nie je iba počet foldov."
+        },
+        {
+          "id": "o1",
+          "text": "20",
+          "explanation": "floor(100 / (4+1))."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-025",
+      "type": "theory_single",
+      "topic": "metrics",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Čo meria MAE?",
+      "explanation": "Priemer absolútnych rozdielov predikcií a skutočnosti.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o2",
+          "text": "Podiel správnych tried",
+          "explanation": "To je accuracy."
+        },
+        {
+          "id": "o3",
+          "text": "Počet príznakov",
+          "explanation": "MAE je metrika chyby."
+        },
+        {
+          "id": "o1",
+          "text": "Priemernú absolútnu chybu",
+          "explanation": "Priemer absolútnych rozdielov predikcií a skutočnosti."
+        },
+        {
+          "id": "o4",
+          "text": "Koreláciu",
+          "explanation": "Nejde o korelačný koeficient."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-026",
+      "type": "true_false",
+      "topic": "metrics",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "ROC AUC rovné 0,5 zodpovedá úrovni náhodného poradia.",
+      "explanation": "AUC hodnotí poradie pozitívnych voči negatívnym prípadom.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Správne. AUC hodnotí poradie pozitívnych voči negatívnym prípadom."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Nesprávne. AUC hodnotí poradie pozitívnych voči negatívnym prípadom."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-027",
+      "type": "theory_multi",
+      "topic": "metrics",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Ktoré metriky chceme typicky maximalizovať?",
+      "explanation": "Vyšší podiel správnych predikcií je lepší. Vyššie je lepšie rozlíšenie tried. Vyššie znamená lepší výkon oproti priemeru.",
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o3"
+      ],
+      "options": [
+        {
+          "id": "o2",
+          "text": "ROC AUC",
+          "explanation": "Vyššie je lepšie rozlíšenie tried."
+        },
+        {
+          "id": "o3",
+          "text": "R²",
+          "explanation": "Vyššie znamená lepší výkon oproti priemeru."
+        },
+        {
+          "id": "o4",
+          "text": "MAE",
+          "explanation": "Tú minimalizujeme."
+        },
+        {
+          "id": "o1",
+          "text": "Accuracy",
+          "explanation": "Vyšší podiel správnych predikcií je lepší."
+        }
+      ],
+      "instruction": "select_true"
+    },
+    {
+      "id": "w01-gk-028",
+      "type": "code_single",
+      "topic": "metrics",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Čo vypíše kód?",
+      "code": "a = np.array([0.3, 0.8, 0.5])\nprint(a.argmax())",
+      "explanation": "Maximum 0,8 je na indexe 1.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o3",
+          "text": "2",
+          "explanation": "To je poradové číslo druhého prvku, nie index."
+        },
+        {
+          "id": "o2",
+          "text": "0.8",
+          "explanation": "To vracia max."
+        },
+        {
+          "id": "o1",
+          "text": "1",
+          "explanation": "Maximum 0,8 je na indexe 1."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-029",
+      "type": "theory_single",
+      "topic": "feature_selection",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Čo robí SelectKBest?",
+      "explanation": "Vyberá stĺpce podľa skórovacej funkcie.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o3",
+          "text": "Vytvorí k tried",
+          "explanation": "Nemení y."
+        },
+        {
+          "id": "o4",
+          "text": "Vytvorí k foldov",
+          "explanation": "To robia splittery."
+        },
+        {
+          "id": "o1",
+          "text": "Ponechá k najlepšie hodnotených príznakov",
+          "explanation": "Vyberá stĺpce podľa skórovacej funkcie."
+        },
+        {
+          "id": "o2",
+          "text": "Ponechá k riadkov",
+          "explanation": "Počet riadkov nemení."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-030",
+      "type": "true_false",
+      "topic": "feature_selection",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "SelectKBest(f_classif) posudzuje každý príznak samostatne.",
+      "explanation": "Neoptimalizuje všetky kombinácie príznakov.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Správne. Neoptimalizuje všetky kombinácie príznakov."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Nesprávne. Neoptimalizuje všetky kombinácie príznakov."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-031",
+      "type": "theory_multi",
+      "topic": "feature_selection",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Čo platí o get_support() pri k=10 z 60 príznakov?",
+      "explanation": "Jedna pre každý pôvodný príznak. Desať príznakov zostalo. Ide o pozície ponechaných stĺpcov.",
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o3"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "Má 60 booleovských hodnôt",
+          "explanation": "Jedna pre každý pôvodný príznak."
+        },
+        {
+          "id": "o4",
+          "text": "Má 208 riadkov",
+          "explanation": "Nie je to dátová matica."
+        },
+        {
+          "id": "o2",
+          "text": "Obsahuje desať True",
+          "explanation": "Desať príznakov zostalo."
+        },
+        {
+          "id": "o3",
+          "text": "indices=True vráti desať indexov",
+          "explanation": "Ide o pozície ponechaných stĺpcov."
+        }
+      ],
+      "instruction": "select_true"
+    },
+    {
+      "id": "w01-gk-032",
+      "type": "code_single",
+      "topic": "feature_selection",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Aký shape má Z?",
+      "code": "# X.shape = (208, 60)\ns = SelectKBest(f_classif, k=10).fit(X, y)\nZ = s.transform(X)",
+      "explanation": "Riadky ostanú, počet stĺpcov sa zmení na 10.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "(208, 10)",
+          "explanation": "Riadky ostanú, počet stĺpcov sa zmení na 10."
+        },
+        {
+          "id": "o2",
+          "text": "(10, 60)",
+          "explanation": "Nevyberá riadky."
+        },
+        {
+          "id": "o3",
+          "text": "(60,)",
+          "explanation": "To je tvar masky."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-033",
+      "type": "theory_single",
+      "topic": "numpy_pandas",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Na čo slúži df.iloc?",
+      "explanation": "Napr. iloc[0] je prvý riadok.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o2",
+          "text": "Výber len podľa názvu",
+          "explanation": "Na názvy je loc."
+        },
+        {
+          "id": "o1",
+          "text": "Výber podľa celočíselných pozícií",
+          "explanation": "Napr. iloc[0] je prvý riadok."
+        },
+        {
+          "id": "o4",
+          "text": "Zoradenie",
+          "explanation": "Na to je sort_values."
+        },
+        {
+          "id": "o3",
+          "text": "Trénovanie modelu",
+          "explanation": "Nie je ML metóda."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-034",
+      "type": "true_false",
+      "topic": "preprocessing",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "fit_transform(X_test) pri škálovaní testu je korektný po fitovaní na tréningu.",
+      "explanation": "Fit_transform by scaler naučil nanovo na teste; použij transform.",
+      "correctOptionIds": [
+        "o2"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Nesprávne. Fit_transform by scaler naučil nanovo na teste; použij transform."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Správne. Fit_transform by scaler naučil nanovo na teste; použij transform."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-035",
+      "type": "theory_multi",
+      "topic": "data_shapes",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Ktoré operácie môžu zmeniť počet riadkov?",
+      "explanation": "Odstráni nadbytočné riadky. Predvolene odstraňuje riadky s NaN. Vytvára menšie podmnožiny.",
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o3"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "drop_duplicates()",
+          "explanation": "Odstráni nadbytočné riadky."
+        },
+        {
+          "id": "o4",
+          "text": "StandardScaler",
+          "explanation": "Mení hodnoty, nie shape."
+        },
+        {
+          "id": "o3",
+          "text": "train_test_split()",
+          "explanation": "Vytvára menšie podmnožiny."
+        },
+        {
+          "id": "o2",
+          "text": "dropna()",
+          "explanation": "Predvolene odstraňuje riadky s NaN."
+        }
+      ],
+      "instruction": "select_true"
+    },
+    {
+      "id": "w01-gk-036",
+      "type": "code_single",
+      "topic": "numpy_pandas",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Aký shape vznikne?",
+      "code": "x = np.arange(12).reshape(-1, 3)",
+      "explanation": "Dvanásť prvkov, tri stĺpce.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o2",
+          "text": "(12, 3)",
+          "explanation": "To by vyžadovalo 36 prvkov."
+        },
+        {
+          "id": "o3",
+          "text": "(3, 4)",
+          "explanation": "Druhý rozmer je výslovne 3."
+        },
+        {
+          "id": "o1",
+          "text": "(4, 3)",
+          "explanation": "Dvanásť prvkov, tri stĺpce."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-037",
+      "type": "theory_single",
+      "topic": "encoding",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Na čo slúži handle_unknown='ignore' v OneHotEncoder?",
+      "explanation": "Zachová naučený výstupný formát.",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o4",
+          "text": "Nahradí ju najčastejšou",
+          "explanation": "To je imputácia, nie toto nastavenie."
+        },
+        {
+          "id": "o3",
+          "text": "Pridá nový stĺpec",
+          "explanation": "Transform sa neučí nové kategórie."
+        },
+        {
+          "id": "o2",
+          "text": "Vymaže celý záznam",
+          "explanation": "Riadok zostáva."
+        },
+        {
+          "id": "o1",
+          "text": "Neznámu kategóriu zakóduje nulami bez nového stĺpca",
+          "explanation": "Zachová naučený výstupný formát."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-038",
+      "type": "true_false",
+      "topic": "target_leakage",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "R²=1 na teste samo osebe dokazuje únik dát.",
+      "explanation": "Je to podozrivý signál, nie dôkaz. Rozhoduje dostupnosť informácií.",
+      "correctOptionIds": [
+        "o2"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "Pravda",
+          "explanation": "Nesprávne. Je to podozrivý signál, nie dôkaz. Rozhoduje dostupnosť informácií."
+        },
+        {
+          "id": "o2",
+          "text": "Nepravda",
+          "explanation": "Správne. Je to podozrivý signál, nie dôkaz. Rozhoduje dostupnosť informácií."
+        }
+      ]
+    },
+    {
+      "id": "w01-gk-039",
+      "type": "theory_multi",
+      "topic": "supplementary",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Čo môže pomôcť odhaliť podozrivý príznak?",
+      "explanation": "Ukáže silnú asociáciu. Ukáže pokles výkonu po premiešaní. Je rozhodujúca pre posúdenie úniku.",
+      "correctOptionIds": [
+        "o1",
+        "o2",
+        "o3"
+      ],
+      "options": [
+        {
+          "id": "o2",
+          "text": "Permutation importance",
+          "explanation": "Ukáže pokles výkonu po premiešaní."
+        },
+        {
+          "id": "o1",
+          "text": "Korelácia s cieľom",
+          "explanation": "Ukáže silnú asociáciu."
+        },
+        {
+          "id": "o4",
+          "text": "Samotný názov modelu",
+          "explanation": "Z názvu modelu únik nezistíme."
+        },
+        {
+          "id": "o3",
+          "text": "Znalosť vzniku a dostupnosti príznaku",
+          "explanation": "Je rozhodujúca pre posúdenie úniku."
+        }
+      ],
+      "instruction": "select_true"
+    },
+    {
+      "id": "w01-gk-040",
+      "type": "code_single",
+      "topic": "numpy_pandas",
+      "difficulty": "easy",
+      "origin": "original",
+      "prompt": "Čo vypíše kód?",
+      "code": "print(np.cumsum([1, 2, 3])[2])",
+      "explanation": "Kumulatívny súčet je [1, 3, 6].",
+      "correctOptionIds": [
+        "o1"
+      ],
+      "options": [
+        {
+          "id": "o1",
+          "text": "6",
+          "explanation": "Kumulatívny súčet je [1, 3, 6]."
+        },
+        {
+          "id": "o2",
+          "text": "3",
+          "explanation": "To je posledná pôvodná hodnota."
+        },
+        {
+          "id": "o3",
+          "text": "2",
+          "explanation": "To je index, nie výsledok."
+        }
+      ]
+    }
+  ]
+}

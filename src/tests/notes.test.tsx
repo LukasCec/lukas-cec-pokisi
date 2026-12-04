@@ -219,13 +219,15 @@ describe('week overview and pools', () => {
     expect(active.order.every((id: string) => /^w01-\d{3}$/.test(id))).toBe(true)
   })
 
-  it('a pool without questions shows an empty state, not other questions', () => {
+  it('General Knowledge pool contains only that week GK questions', () => {
     window.location.hash = ''
-    const emptyPool = '#/week/2/practice/general'
-    renderApp(emptyPool)
-    // General Knowledge banks are optional files; with no file the pool must be empty.
-    const hasGeneral = screen.queryByRole('button', { name: /Začať tréning/ })
-    if (!hasGeneral) expect(screen.getByText('Otázky zatiaľ neboli pridané')).toBeInTheDocument()
+    renderApp('#/week/2/practice/general')
+    expect(screen.getByRole('heading', { name: 'General Knowledge · Week 2' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Začať tréning/ }))
+    const active = JSON.parse(localStorage.getItem('pokisi:v1:active')!).data
+    expect(active.source).toEqual({ kind: 'week', weekId: '2', pool: 'general' })
+    expect(active.order.length).toBeGreaterThan(0)
+    expect(active.order.every((id: string) => /^w02-gk-\d{3}$/.test(id))).toBe(true)
   })
 
   it('old bookmarks on original question IDs keep working', () => {

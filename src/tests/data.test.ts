@@ -23,7 +23,9 @@ describe('question bank', () => {
     for (const [n, count] of Object.entries(counts)) {
       const w = WEEKS.find((x) => x.week === Number(n))!
       expect(w.pending).toBe(false)
-      expect(w.questions).toHaveLength(count)
+      expect(w.exam).toHaveLength(count)
+      expect(w.general).toHaveLength(40)
+      expect(w.questions).toHaveLength(count + 40)
     }
     const others = WEEKS.filter((w) => !(w.week in counts))
     expect(others.map((w) => w.week)).toEqual([4, 5, 7, 8, 9, 10])
