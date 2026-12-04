@@ -64,13 +64,13 @@ function ChoiceExplanation({ question, result, optionOrder }: Props) {
                 d.shouldSelect ? 'border-green-300 dark:border-green-900' : wrongPick ? 'border-red-300 dark:border-red-900' : 'border-slate-200 dark:border-slate-800'
               }`}
             >
-              <div className="flex flex-wrap items-center gap-1.5">
+              {(d.shouldSelect || d.selected) && <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                 {d.shouldSelect ? (
                   <span className="rounded bg-green-100 px-1.5 py-0.5 text-xs font-semibold text-green-800 dark:bg-green-950 dark:text-green-300">
                     {negated ? 'Správna voľba (nepravdivé tvrdenie)' : 'Správna odpoveď'}
                   </span>
                 ) : (
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                  wrongPick && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                     {negated ? 'Pravdivé tvrdenie – neoznačovať' : 'Nesprávna možnosť'}
                   </span>
                 )}
@@ -86,8 +86,8 @@ function ChoiceExplanation({ question, result, optionOrder }: Props) {
                 {missed && (
                   <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">Neoznačil si</span>
                 )}
-              </div>
-              <p className="mt-1.5 font-medium break-words whitespace-pre-wrap">{o.text}</p>
+              </div>}
+              <p className="font-medium break-words whitespace-pre-wrap">{o.text}</p>
               {o.explanation && <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{o.explanation}</p>}
             </li>
           )

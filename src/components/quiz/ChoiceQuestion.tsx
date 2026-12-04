@@ -37,7 +37,7 @@ const TONE: Record<Tone, string> = {
   ok: 'border-green-500 bg-green-50 dark:border-green-600 dark:bg-green-950/50',
   missed: 'border-dashed border-green-500 bg-white dark:border-green-600 dark:bg-slate-900',
   bad: 'border-red-500 bg-red-50 dark:border-red-600 dark:bg-red-950/50',
-  neutral: 'border-slate-200 bg-white opacity-60 dark:border-slate-800 dark:bg-slate-900',
+  neutral: 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900',
 }
 const TONE_TEXT: Record<Tone, string> = {
   ok: 'text-green-800 dark:text-green-300',
