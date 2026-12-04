@@ -1,5 +1,5 @@
-import { ExternalLink, FileQuestion, GraduationCap, PlayCircle, RotateCcw, Timer } from 'lucide-react'
-import { useId } from 'react'
+import { ChevronDown, ExternalLink, FileQuestion, GraduationCap, PlayCircle, RotateCcw, Timer } from 'lucide-react'
+import { useId, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useStore } from '../app/StoreProvider'
 import { Button, buttonClass } from '../components/ui/Button'
@@ -38,6 +38,9 @@ export function WeekDetail() {
   const { start, dialog, error } = useStartSession()
   const sizeId = useId()
   const minutesId = useId()
+  const filtersId = useId()
+  // Filters panel is collapsed by default.
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   if (!week) {
     return (
@@ -77,6 +80,8 @@ export function WeekDetail() {
     if (filters.only === 'unanswered') return new Set(qs.filter((q) => !last.has(q.id)).map((q) => q.id))
     return undefined
   })()
+  const activeFilterCount =
+    filters.topics.length + filters.types.length + filters.difficulties.length + filters.origins.length + (filters.only !== 'all' ? 1 : 0)
   const filtered = qs.filter((q) => matchesFilters(q, { ...filters, ids: onlyIds }))
   const stats = progressStats(
     qs.map((q) => q.id),
@@ -149,11 +154,29 @@ export function WeekDetail() {
 
       <Panel className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold">Filtre</h2>
+          <h2>
+            <button
+              type="button"
+              aria-expanded={filtersOpen}
+              aria-controls={filtersId}
+              onClick={() => setFiltersOpen((v) => !v)}
+              className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <ChevronDown aria-hidden className={`h-5 w-5 transition-transform ${filtersOpen ? 'rotate-180' : ''}`} />
+              Filtre
+              {activeFilterCount > 0 && (
+                <span className="rounded-full bg-indigo-100 px-2 text-xs font-semibold text-indigo-800 tabular-nums dark:bg-indigo-950 dark:text-indigo-200">
+                  aktívne: {activeFilterCount}
+                </span>
+              )}
+            </button>
+          </h2>
           <p className="text-sm" aria-live="polite">
             Po filtrovaní: <strong className="tabular-nums">{filtered.length}</strong> z {qs.length} otázok
           </p>
         </div>
+        {filtersOpen && (
+        <div id={filtersId} className="space-y-4">
         <FilterGroup
           legend="Téma"
           options={[...topics].map(([t, n]) => ({ value: t, label: topicLabel(t), count: n }))}
@@ -201,6 +224,8 @@ export function WeekDetail() {
             </Button>
           )}
         </div>
+        </div>
+        )}
       </Panel>
 
       {filtered.length === 0 ? (
