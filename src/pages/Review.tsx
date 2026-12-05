@@ -3,7 +3,7 @@ import { useLocation } from 'react-router'
 import { QuestionListItem } from '../components/quiz/QuestionListItem'
 import { Button } from '../components/ui/Button'
 import { EmptyState, PageHeader } from '../components/ui/Panel'
-import { ALL_QUESTIONS, getQuestionWeek } from '../data/registry'
+import { EVERY_QUESTION, getQuestionWeek } from '../data/registry'
 import { useLastAttempts } from '../hooks/useStudy'
 import { useStartSession } from '../hooks/useStartSession'
 import { useUrlFilters } from '../hooks/useUrlFilters'
@@ -15,11 +15,11 @@ export function Review() {
   const view = f.getOne('view') === 'never' ? 'never' : 'wrong'
   const { start, dialog } = useStartSession()
 
-  const wrong = ALL_QUESTIONS.filter((q) => {
+  const wrong = EVERY_QUESTION.filter((q) => {
     const a = last.get(q.id)
     return a && !a.fullyCorrect
   }).sort((a, b) => (last.get(b.id)!.answeredAt ?? 0) - (last.get(a.id)!.answeredAt ?? 0))
-  const never = ALL_QUESTIONS.filter((q) => !last.has(q.id))
+  const never = EVERY_QUESTION.filter((q) => !last.has(q.id))
   const list = view === 'wrong' ? wrong : never
 
   const train = () =>
@@ -27,7 +27,7 @@ export function Review() {
       mode: 'practice',
       source: { kind: 'review' },
       label: view === 'wrong' ? `Na zopakovanie (${list.length})` : `Nikdy nezodpovedané (${list.length})`,
-      questions: ALL_QUESTIONS,
+      questions: EVERY_QUESTION,
       filters: { topics: [], types: [], difficulties: [], origins: [], only: 'all' },
       ids: new Set(list.map((q) => q.id)),
     })

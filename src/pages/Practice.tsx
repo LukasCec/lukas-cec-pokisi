@@ -20,6 +20,11 @@ import type { ActiveSession } from '../types/session'
 import type { Question } from '../types/question'
 import { TestSummary } from './TestSummary'
 
+/** Ďalšie testy attempts remember their bank and scope (week id or "mixed"). */
+function attemptContext(s: ActiveSession): Pick<AttemptRecord, 'bank' | 'scope'> {
+  return s.source.kind === 'additional' ? { bank: 'additional', scope: s.source.scope } : {}
+}
+
 function routeMatches(s: ActiveSession, routeId: string | undefined): boolean {
   if (s.source.kind === 'week') return s.source.weekId === routeId
   return s.source.kind === routeId
@@ -55,9 +60,15 @@ export function Practice() {
                 Začať tréning Week {week.week}
               </Button>
             )}
-            <Link to={week ? `/week/${week.id}` : '/'} className={buttonClass('secondary')}>
-              {week ? 'Vybrať kategóriu a filtre' : 'Späť na prehľad'}
-            </Link>
+            {weekId === 'additional' ? (
+              <Link to="/additional-tests" className={buttonClass('primary')}>
+                Vybrať Ďalšie testy
+              </Link>
+            ) : (
+              <Link to={week ? `/week/${week.id}` : '/'} className={buttonClass('secondary')}>
+                {week ? 'Vybrať kategóriu a filtre' : 'Späť na prehľad'}
+              </Link>
+            )}
           </div>
         </EmptyState>
       </div>
@@ -108,6 +119,7 @@ function SessionRunner({ session }: { session: ActiveSession }) {
         status: r.status,
         answeredAt: ts,
         scoringMode: session.scoringMode,
+        ...attemptContext(session),
       })
     }
     dispatch({ type: 'submitTest', sessionId: session.id, records, now: ts })
@@ -159,6 +171,7 @@ function SessionRunner({ session }: { session: ActiveSession }) {
         status: r.status,
         answeredAt: Date.now(),
         scoringMode: session.scoringMode,
+        ...attemptContext(session),
       },
     })
   }

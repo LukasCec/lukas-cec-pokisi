@@ -41,6 +41,8 @@ export interface CreateSessionParams {
   limit?: number
   settings: Pick<Settings, 'shuffleQuestions' | 'shuffleOptions' | 'scoringMode'>
   timeLimitMinutes?: number | null
+  /** Balanced selection across strata when `limit` cuts the pool (see QueueOptions.stratum). */
+  stratum?: (q: Question) => string
 }
 
 export function createSession(p: CreateSessionParams): ActiveSession | null {
@@ -49,7 +51,7 @@ export function createSession(p: CreateSessionParams): ActiveSession | null {
     p.seed,
     { topics: p.filters.topics, types: p.filters.types, difficulties: p.filters.difficulties, origins: p.filters.origins, ids: p.ids },
     p.limit,
-    { shuffle: p.settings.shuffleQuestions },
+    { shuffle: p.settings.shuffleQuestions, stratum: p.stratum },
   )
   if (queue.ids.length === 0) return null
   const byId = new Map(p.questions.map((q) => [q.id, q]))
@@ -93,5 +95,6 @@ export function sessionPath(s: Pick<ActiveSession, 'source'>): string {
 /** Page to return to after a session (week pool page, saved, review). */
 export function sourceReturnPath(source: SessionSource): string {
   if (source.kind === 'week') return source.pool ? `/week/${source.weekId}/practice/${source.pool}` : `/week/${source.weekId}`
+  if (source.kind === 'additional') return `/additional-tests/${source.scope}`
   return `/${source.kind}`
 }

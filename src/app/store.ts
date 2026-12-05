@@ -35,6 +35,8 @@ export type Action =
   | { type: 'replace'; slice: 'settings'; value: Settings }
   | { type: 'resetProgress' }
   | { type: 'resetSaved' }
+  /** Removes history of the given questions only (one category); other categories stay untouched. */
+  | { type: 'resetQuestions'; questionIds: string[]; dropActiveSource?: 'additional' }
 
 function mergeAttempts(existing: AttemptRecord[], incoming: AttemptRecord[]): AttemptRecord[] {
   const ids = new Set(existing.map((a) => a.attemptId))
@@ -141,5 +143,11 @@ export function reducer(state: StudyState, action: Action): StudyState {
       return { ...state, attempts: [], active: null }
     case 'resetSaved':
       return { ...state, saved: {} }
+    case 'resetQuestions': {
+      const ids = new Set(action.questionIds)
+      const attempts = state.attempts.filter((a) => !ids.has(a.questionId))
+      const dropActive = !!state.active && !!action.dropActiveSource && state.active.source.kind === action.dropActiveSource
+      return { ...state, attempts, active: dropActive ? null : state.active }
+    }
   }
 }

@@ -27,6 +27,7 @@ export function QuestionMeta({ question, weekLabel, position, right }: Props) {
         <div className="flex flex-wrap gap-1.5">
           {weekLabel && <Chip>{weekLabel}</Chip>}
           {getQuestionCategory(question.id) === 'general_knowledge' && <Chip>General Knowledge</Chip>}
+          {getQuestionCategory(question.id) === 'additional' && <Chip>Ďalšie testy</Chip>}
           <Chip>{topicLabel(question.topic)}</Chip>
           <Chip>{DIFFICULTY_LABELS[question.difficulty]}</Chip>
           <Chip>{TYPE_LABELS[question.type]}</Chip>

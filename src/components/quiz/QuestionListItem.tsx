@@ -2,6 +2,7 @@ import { ExternalLink } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { DIFFICULTY_LABELS, TYPE_LABELS, topicLabel } from '../../data/labels'
+import { CATEGORY_LABELS, getQuestionCategory } from '../../data/registry'
 import type { AttemptRecord } from '../../types/attempt'
 import type { Question } from '../../types/question'
 import { buttonClass } from '../ui/Button'
@@ -30,6 +31,7 @@ export function QuestionListItem({
       <p className="line-clamp-3 text-sm font-medium whitespace-pre-wrap">{question.prompt}</p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {weekNumber !== undefined && <Chip>Week {weekNumber}</Chip>}
+        {getQuestionCategory(question.id) === 'additional' && <Chip>{CATEGORY_LABELS.additional}</Chip>}
         <Chip>{topicLabel(question.topic)}</Chip>
         <Chip>{TYPE_LABELS[question.type]}</Chip>
         <Chip>{DIFFICULTY_LABELS[question.difficulty]}</Chip>

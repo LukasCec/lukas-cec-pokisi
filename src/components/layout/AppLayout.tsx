@@ -1,8 +1,8 @@
-import { BookmarkCheck, GraduationCap, LayoutDashboard, Menu, Moon, RotateCcw, Settings as SettingsIcon, Sun, SunMoon, X } from 'lucide-react'
+import { BookmarkCheck, ClipboardList, GraduationCap, LayoutDashboard, Menu, Moon, RotateCcw, Settings as SettingsIcon, Sun, SunMoon, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { useStore } from '../../app/StoreProvider'
-import { WEEKS } from '../../data/registry'
+import { ADDITIONAL_WEEKS, WEEKS } from '../../data/registry'
 import { useLastAttempts } from '../../hooks/useStudy'
 import { reviewIds } from '../../lib/stats'
 import type { Theme } from '../../types/session'
@@ -46,6 +46,11 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
       <NavLink to="/" end className={link} onClick={onNavigate}>
         <LayoutDashboard aria-hidden className="h-5 w-5" /> Prehľad
       </NavLink>
+      {ADDITIONAL_WEEKS.length > 0 && (
+        <NavLink to="/additional-tests" className={link} onClick={onNavigate}>
+          <ClipboardList aria-hidden className="h-5 w-5" /> Ďalšie testy
+        </NavLink>
+      )}
       <NavLink to="/saved" className={link} onClick={onNavigate}>
         <BookmarkCheck aria-hidden className="h-5 w-5" /> Uložené {count(savedCount)}
       </NavLink>

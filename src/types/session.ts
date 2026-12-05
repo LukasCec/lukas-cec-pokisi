@@ -27,7 +27,14 @@ export interface SessionFilters {
  * Where a session came from. `pool` = practice pool of the week (general | exam | all);
  * missing in sessions saved before categories existed (those used the Exam Practice bank).
  */
-export type SessionSource = { kind: 'week'; weekId: string; pool?: 'general' | 'exam' | 'all' } | { kind: 'saved' } | { kind: 'review' }
+/** Scope of a Ďalšie testy session: one week ("2", "3") or the mixed test of all weeks. */
+export type AdditionalScope = string
+
+export type SessionSource =
+  | { kind: 'week'; weekId: string; pool?: 'general' | 'exam' | 'all' }
+  | { kind: 'additional'; scope: AdditionalScope }
+  | { kind: 'saved' }
+  | { kind: 'review' }
 
 export interface ActiveSession {
   id: string

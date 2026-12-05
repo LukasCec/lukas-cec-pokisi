@@ -36,8 +36,9 @@ export function TestSummary({ session }: { session: ActiveSession }) {
     if (ids.size === 0) return
     start({
       mode: 'practice',
-      source: { kind: 'review' },
-      label: 'Chyby zo simulácie',
+      // Ďalšie testy keep their own source, so the session returns to (and is tagged with) that bank.
+      source: session.source.kind === 'additional' ? session.source : { kind: 'review' },
+      label: session.source.kind === 'additional' ? 'Ďalšie testy – chyby zo simulácie' : 'Chyby zo simulácie',
       questions,
       filters: { topics: [], types: [], difficulties: [], origins: [], only: 'all' },
       ids,

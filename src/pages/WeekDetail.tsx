@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpenText, ExternalLink, FileQuestion, GraduationCap, Layers, Lightbulb, Target } from 'lucide-react'
+import { ArrowRight, BookOpenText, ClipboardList, ExternalLink, FileQuestion, GraduationCap, Layers, Lightbulb, Target } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useStore } from '../app/StoreProvider'
@@ -142,6 +142,19 @@ export function WeekDetail() {
         <PoolCard week={week} pool="exam" />
         <PoolCard week={week} pool="all" />
       </div>
+      {week.additional.length > 0 && (
+        <Link
+          to={`/additional-tests/${week.id}`}
+          className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-dashed border-slate-300 px-4 py-3 text-sm transition-colors hover:bg-white dark:border-slate-700 dark:hover:bg-slate-900"
+        >
+          <ClipboardList aria-hidden className="h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400" />
+          <span className="font-semibold">Ďalšie testy</span>
+          <span className="text-slate-600 dark:text-slate-400">
+            {week.additional.length} otázok s grafmi a teóriou – samostatná sekcia, nezapočítava sa do All Questions
+          </span>
+          <ArrowRight aria-hidden className="ml-auto h-4 w-4 text-indigo-700 dark:text-indigo-300" />
+        </Link>
+      )}
       <p className="text-xs text-slate-500 dark:text-slate-400">
         Kategórie sú oddelené: General Knowledge a Exam Practice majú vlastné testy a pokrok. All Questions je ich spojenie – každá otázka sa
         počíta iba raz.

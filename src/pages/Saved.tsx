@@ -5,7 +5,7 @@ import { QuestionListItem } from '../components/quiz/QuestionListItem'
 import { Button } from '../components/ui/Button'
 import { EmptyState, PageHeader } from '../components/ui/Panel'
 import { ALL_DIFFICULTIES, ALL_TYPES, DIFFICULTY_LABELS, TYPE_LABELS, topicLabel } from '../data/labels'
-import { ALL_QUESTIONS, getQuestion, getQuestionWeek } from '../data/registry'
+import { EVERY_QUESTION, getQuestion, getQuestionWeek } from '../data/registry'
 import { useLastAttempts } from '../hooks/useStudy'
 import { useStartSession } from '../hooks/useStartSession'
 import { useUrlFilters } from '../hooks/useUrlFilters'
@@ -55,7 +55,7 @@ export function Saved() {
       mode: 'practice',
       source: { kind: 'saved' },
       label: `Uložené otázky (${list.length})`,
-      questions: ALL_QUESTIONS,
+      questions: EVERY_QUESTION,
       filters: { topics: [], types: [], difficulties: [], origins: [], only: 'all' },
       ids: new Set(list.map((x) => x.q.id)),
     })

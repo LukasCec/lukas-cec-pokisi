@@ -47,6 +47,7 @@ src/
   app/          App (router), StoreProvider (Context + reducer, perzistencia), store.ts (čistý reducer), ErrorBoundary
   data/         questions/exam/weekNN.json   – Exam Practice (pôvodné banky, nezmenené)
                 questions/general/weekNN.json – General Knowledge (samostatné banky, voliteľné)
+                questions/additional/weekNN.json – Ďalšie testy (samostatná sekcia, zatiaľ Week 2 a 3)
                 notes/weekNN.json            – študijné poznámky (lazy chunk na týždeň)
                 registry.ts (kategória = priečinok banky), notes.ts (lazy loader), validate.ts, validateNotes.ts, catalog.ts, labels.ts
   types/        Question (discriminated union), Attempt, Session, StudyNotes (bloky + RichText)
@@ -57,7 +58,7 @@ src/
     notes/      NotesBlockRenderer (switch podľa type), RichText, ImageLightbox
     week/       PoolTabs (Poznámky / General Knowledge / Exam Practice / All Questions)
     ui/         Button, Panel, ConfirmDialog, StatusBadge, FilterGroup, Collapse
-  pages/        Dashboard, WeekDetail (prehľad týždňa), WeekNotes, WeekPractice, Practice (+ TestSummary), QuestionPage, Saved, Review, Settings
+  pages/        Dashboard, WeekDetail (prehľad týždňa), WeekNotes, WeekPractice, AdditionalTests, Practice (+ TestSummary), QuestionPage, Saved, Review, Settings
   lib/          scoring, normalizeAnswer, mixedQueue, session, storage, notesStorage, notesIndex (TOC + hľadanie), stats, rng, pythonTokens
   hooks/        useStartSession, useNow (časovač z deadline), useTheme, useUrlFilters, useStudy
   tests/        unit + komponentové + integračné testy
@@ -72,7 +73,9 @@ scripts/validate-questions.mjs, scripts/validate-notes.mjs
 | `#/week/:weekId` | prehľad týždňa: Poznámky, General Knowledge, Exam Practice, All Questions – počty a pokrok zvlášť |
 | `#/week/:weekId/notes` | študijné poznámky (TOC, hľadanie, zbaliteľné sekcie); `?s=<sectionId>` otvorí konkrétnu sekciu |
 | `#/week/:weekId/practice/:pool` | `:pool` = `general` \| `exam` \| `all`: témy, filtre, Trénovať / Simulácia testu len z daného poolu |
-| `#/practice/:weekId` | aktívny pokus (`:weekId` = číslo týždňa, `saved` alebo `review`) |
+| `#/additional-tests` | Ďalšie testy: Week 2, Week 3, zmiešaný test, pokrok a reset iba tejto sekcie |
+| `#/additional-tests/:scope` | `:scope` = `2` \| `3` \| `mixed`: typy (všetky / teória / grafy), počet 10/20/40/všetky, téma, obtiažnosť, uložené/nesprávne; Režim učenia / Skúškový režim (výber je v URL) |
+| `#/practice/:weekId` | aktívny pokus (`:weekId` = číslo týždňa, `additional`, `saved` alebo `review`) |
 | `#/question/:id` | samostatná otázka podľa stabilného ID, napr. `#/question/w01-004` |
 | `#/saved` | uložené otázky (vyhľadávanie, filtre, zoradenie – filtre sú v URL) |
 | `#/review` | otázky s poslednou chybnou/čiastočnou odpoveďou, prípadne nikdy nezodpovedané |
@@ -84,6 +87,9 @@ scripts/validate-questions.mjs, scripts/validate-notes.mjs
 - All Questions je dynamické zjednotenie oboch bánk podľa ID; štatistiky sa počítajú podľa `question.id`, nič sa nepočíta dvakrát.
 - Rovnaké ID v dvoch bankách sa nahlási ako chyba a druhý súbor sa nenačíta (nič sa potichu neprepíše).
 - Test v General Knowledge nikdy nedopĺňa otázky z Exam Practice – pri menšom poole je test kratší.
+- **Ďalšie testy** (`questions/additional/weekNN.json`, kategória `additional`) sú samostatná sekcia: nie sú v Exam Practice, General Knowledge,
+  All Questions ani v súhrne na prehľade. Majú vlastnú stránku, vlastný pokrok a reset; uložené otázky a „Na zopakovanie“ ich zobrazujú so štítkom.
+  Zmiešaný test s počtom vyberá vyvážene Week 2/3 aj grafy/teóriu (`stratum` v `buildMixedQueue`), bez opakovania ID.
 - Poznámky: `src/data/notes/weekNN.json` (obrázky ako PNG data URI v `assets`). Každý týždeň je samostatný lazy chunk, nič z toho nie je v hlavnom bundli.
 
 ## Ako pridať nový týždeň (napr. `week04.json`)
@@ -123,6 +129,12 @@ Chybný súbor sa nenačíta vôbec (žiadne tiché „falošné“ otázky) a v
 
 Pri `select_false` sú `correctOptionIds` možnosti, ktoré treba **označiť** (nepravdivé tvrdenia) – UI ich už ďalej nenegovuje.
 `chart`: `{ kind: "line" | "bar", xLabel, yLabel, x: [...], series: [{ name, values }], yMin?, yMax?, caption? }`, dĺžka `values` = dĺžka `x`.
+Os x je kategóriová v presnom poradí z JSON (napr. zostupná alpha), bez dopĺňania bodov. Bez `yMin`/`yMax` sa rozsah dopočíta z dát
+(stĺpce vždy od nuly, záporné hodnoty vždy s nulou a referenčnou čiarou).
+Rozšírenie v rámci `schemaVersion: 1`: `chart: { kind: "image", src: "data:image/png;base64,…", alt, caption? }` – bez osí a sérií;
+`src` musí byť PNG data URI (žiadne externé URL), `alt` povinný. Obrázok sa nikdy neoreže, v tmavom režime ostáva na bielom pozadí, kliknutím
+sa otvorí zväčšenie (priblíženie, posun, Esc). Produkčný build presunie tieto PNG do samostatných lazy chunkov (plugin `lazy-chart-images`
+vo `vite.config.ts`), takže hlavný bundle ich nenačítava; zdrojové JSON sa nemenia.
 Voliteľná `table`: `{ headers: string[], rows: (string|number)[][] }`. Texty sú plain text (zachovávajú sa nové riadky, žiadne HTML).
 Nový typ grafu sa pridá rozšírením `ChartData.kind` v `src/types/question.ts`, validátora a `ChartView` – existujúce súbory ostanú platné.
 
@@ -148,7 +160,7 @@ Kľúče v `localStorage` (verzované obálkou `{ v: 1, data }`):
 | kľúč | obsah |
 |---|---|
 | `pokisi:v1:saved` | `{ [questionId]: savedAt }` |
-| `pokisi:v1:attempts` | odovzdané výsledky: `questionId, attemptId, answer, score, fullyCorrect, status, answeredAt, scoringMode, mode` |
+| `pokisi:v1:attempts` | odovzdané výsledky: `questionId, attemptId, answer, score, fullyCorrect, status, answeredAt, scoringMode, mode`; pri Ďalších testoch navyše `bank: "additional"` a `scope` (`2`, `3`, `mixed`) – staré záznamy ostávajú platné |
 | `pokisi:v1:active` | rozpracovaný pokus: režim, výber, poradie, poradie možností/ponúk, index, rozpracované odpovede, vyhodnotené, označené, seed, `startedAt`, `deadline` |
 | `pokisi:v1:settings` | téma, miešanie, bodovanie, zalamovanie kódu, veľkosť testu, časovač |
 | `pokisi.notes.v1` | poznámky: `{ v: 1, weeks: { [week]: { open, read, last } } }` – iba ID sekcií, nikdy obsah ani obrázky |

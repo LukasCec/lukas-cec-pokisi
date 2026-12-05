@@ -3,6 +3,7 @@ import { HashRouter, Route, Routes, useLocation, useNavigationType } from 'react
 import { AppLayout } from '../components/layout/AppLayout'
 import { EmptyState } from '../components/ui/Panel'
 import { useApplyTheme } from '../hooks/useTheme'
+import { AdditionalTests } from '../pages/AdditionalTests'
 import { Dashboard } from '../pages/Dashboard'
 import { Practice } from '../pages/Practice'
 import { QuestionPage } from '../pages/QuestionPage'
@@ -60,6 +61,8 @@ export function AppRoutes() {
           <Route path="/week/:weekId" element={<WeekDetail />} />
           <Route path="/week/:weekId/notes" element={<WeekNotes />} />
           <Route path="/week/:weekId/practice/:pool" element={<WeekPractice />} />
+          <Route path="/additional-tests" element={<AdditionalTests />} />
+          <Route path="/additional-tests/:scope" element={<AdditionalTests />} />
           <Route path="/practice/:weekId" element={<Practice />} />
           <Route path="/question/:id" element={<QuestionPage />} />
           <Route path="/saved" element={<Saved />} />

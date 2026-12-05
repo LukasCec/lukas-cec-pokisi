@@ -29,6 +29,12 @@ export interface QueueFilters {
 export interface QueueOptions {
   /** true = random order (seeded); false = keep JSON order, only repair adjacency. */
   shuffle: boolean
+  /**
+   * Optional strata for a limited selection (e.g. week × theory/graph in the mixed Ďalšie testy):
+   * the subset is picked round-robin across strata (topic-balanced inside each stratum),
+   * so every stratum gets an (almost) equal share as long as it has questions.
+   */
+  stratum?: (q: Question) => string
 }
 
 export interface QueueResult {
@@ -74,6 +80,34 @@ function balancedPick(pool: Question[], limit: number, rng: () => number): Quest
       const list = byTopic.get(t)!
       if (list.length && picked.length < limit) {
         picked.push(list.shift()!)
+        progressed = true
+      }
+    }
+    if (!progressed) break
+  }
+  return picked
+}
+
+/** Selection without replacement balanced across strata, topic-balanced inside each stratum. */
+export function strataPick(pool: Question[], limit: number, rng: () => number, stratum: (q: Question) => string): Question[] {
+  const byStratum = new Map<string, Question[]>()
+  for (const q of pool) {
+    const k = stratum(q)
+    const list = byStratum.get(k) ?? []
+    list.push(q)
+    byStratum.set(k, list)
+  }
+  const keys = [...byStratum.keys()].sort()
+  // Topic-interleaved order inside each stratum (balancedPick of everything = ordering only).
+  const queues = new Map(keys.map((k) => [k, balancedPick(byStratum.get(k)!, byStratum.get(k)!.length, rng)]))
+  const order = shuffled(keys, rng)
+  const picked: Question[] = []
+  while (picked.length < limit) {
+    let progressed = false
+    for (const k of order) {
+      const q = queues.get(k)!.shift()
+      if (q && picked.length < limit) {
+        picked.push(q)
         progressed = true
       }
     }
@@ -164,7 +198,8 @@ export function buildMixedQueue(
   })
   let selected = pool
   if (limit !== undefined && limit > 0 && limit < pool.length) {
-    const pickedIds = new Set(balancedPick(pool, limit, rng).map((q) => q.id))
+    const picked = options.stratum ? strataPick(pool, limit, rng, options.stratum) : balancedPick(pool, limit, rng)
+    const pickedIds = new Set(picked.map((q) => q.id))
     selected = pool.filter((q) => pickedIds.has(q.id)) // keep JSON order for non-shuffled mode
   }
   return arrange(selected, rng, options.shuffle)

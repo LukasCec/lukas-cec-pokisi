@@ -31,6 +31,9 @@ export interface QuestionResult {
   totalParts: number
   detail: ChoiceDetail | PartsDetail
   scoringMode: ScoringMode
+  /** Optional context (added with Ďalšie testy): source bank and chosen scope (week id or "mixed"). */
+  bank?: 'additional'
+  scope?: string
 }
 
 /** Persisted, submitted result of one attempt at one question. */
@@ -45,4 +48,7 @@ export interface AttemptRecord {
   status: ResultStatus
   answeredAt: number
   scoringMode: ScoringMode
+  /** Optional context (added with Ďalšie testy): source bank and chosen scope (week id or "mixed"). */
+  bank?: 'additional'
+  scope?: string
 }

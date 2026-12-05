@@ -1,4 +1,4 @@
-import { BookOpenText } from 'lucide-react'
+import { BookOpenText, ClipboardList } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { POOL_KEYS, POOL_LABELS, getWeek, poolQuestions, type PoolKey } from '../../data/registry'
 
@@ -27,6 +27,11 @@ export function PoolTabs({ weekId, current }: { weekId: string; current: PoolKey
             {POOL_LABELS[p]} <span className="tabular-nums opacity-75">({poolQuestions(week, p).length})</span>
           </NavLink>
         ))}
+        {week.additional.length > 0 && (
+          <NavLink to={`/additional-tests/${week.id}`} className={`${tabClass(false)} border-l border-slate-200 dark:border-slate-800`}>
+            <ClipboardList aria-hidden className="h-4 w-4" /> Ďalšie testy <span className="tabular-nums opacity-75">({week.additional.length})</span>
+          </NavLink>
+        )}
       </div>
     </nav>
   )

@@ -1,4 +1,4 @@
-// Question bank contract (schemaVersion 1). Mirrors src/data/questions/{exam,general}/weekNN.json.
+// Question bank contract (schemaVersion 1). Mirrors src/data/questions/{exam,general,additional}/weekNN.json.
 
 export type Difficulty = 'easy' | 'medium' | 'hard'
 export type Origin = 'course_inspired' | 'discord_inspired' | 'original' | 'experiment'
@@ -30,6 +30,7 @@ export interface ChartSeries {
   values: number[]
 }
 
+/** Numeric chart rendered from data (original schema). */
 export interface ChartData {
   kind: 'line' | 'bar'
   xLabel: string
@@ -40,6 +41,17 @@ export interface ChartData {
   yMax?: number
   caption?: string
 }
+
+/** Pre-rendered chart embedded as a PNG data URI (schemaVersion 1 extension). */
+export interface ImageChart {
+  kind: 'image'
+  /** data:image/png;base64,... – never an external URL. */
+  src: string
+  alt: string
+  caption?: string
+}
+
+export type QuestionChart = ChartData | ImageChart
 
 interface BaseQuestion {
   id: string
@@ -79,7 +91,7 @@ export interface CodeMultiQuestion extends ChoiceBase {
 }
 export interface GraphMultiQuestion extends ChoiceBase {
   type: 'graph_multi'
-  chart: ChartData
+  chart: QuestionChart
   code?: string
 }
 

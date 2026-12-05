@@ -3,7 +3,7 @@
 // (scripts/validate-questions.mjs) can load it directly via type stripping.
 import type {
   Blank,
-  ChartData,
+  QuestionChart,
   ChoiceOption,
   Question,
   ShortField,
@@ -65,7 +65,18 @@ export function extractPlaceholders(code: string): string[] {
   return Array.from(code.matchAll(PLACEHOLDER_RE), (m) => m[1])
 }
 
-export function validateWeekBank(raw: unknown, file: string): ValidationResult {
+export interface ValidateOptions {
+  /**
+   * Accept `lazy-image:<questionId>` as chart.src. Only the app registry sets this: the production
+   * build moves embedded chart PNGs out of the bank into lazily loaded chunks (vite.config.ts).
+   * Source files and the CLI validator always require the PNG data URI.
+   */
+  allowLazyImages?: boolean
+}
+
+export const LAZY_IMAGE_PREFIX = 'lazy-image:'
+
+export function validateWeekBank(raw: unknown, file: string, opts: ValidateOptions = {}): ValidationResult {
   const issues: ValidationIssue[] = []
   const push = (message: string, questionId?: string) => issues.push({ file, questionId, message })
 
@@ -99,7 +110,7 @@ export function validateWeekBank(raw: unknown, file: string): ValidationResult {
     if (!isNonEmptyString(q.id)) push(`Otázka na pozícii ${index} nemá "id".`)
     else if (seen.has(q.id)) push('Duplicitné ID otázky.', q.id)
     else seen.add(q.id)
-    validateQuestion(q, (m) => push(m, label))
+    validateQuestion(q, (m) => push(m, label), opts)
   })
 
   if (issues.length > 0) return { bank: null, issues }
@@ -147,12 +158,24 @@ function validateTable(t: unknown, err: (m: string) => void): t is TableData {
   return true
 }
 
-function validateChart(c: unknown, err: (m: string) => void): c is ChartData {
+/** PNG data URI: prefix + non-empty base64 payload. External URLs are never allowed. */
+export const PNG_DATA_URI_RE = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/
+
+function validateChart(c: unknown, err: (m: string) => void, opts: ValidateOptions): c is QuestionChart {
   if (!isRec(c)) {
     err('graph_multi vyžaduje objekt chart.')
     return false
   }
-  if (c.kind !== 'line' && c.kind !== 'bar') err(`chart.kind "${String(c.kind)}" nie je podporovaný (line|bar).`)
+  if (c.kind === 'image') {
+    // Pre-rendered chart: no axes / x / series required.
+    const lazy = opts.allowLazyImages && typeof c.src === 'string' && /^lazy-image:[\w-]+$/.test(c.src)
+    if (!lazy && (typeof c.src !== 'string' || !PNG_DATA_URI_RE.test(c.src))) err('chart.src musí byť PNG data URI (data:image/png;base64,...).')
+    if (!isNonEmptyString(c.alt) || c.alt.trim().length < 10) err('chart.alt musí byť zmysluplný popis obrázka.')
+    if (c.caption !== undefined && typeof c.caption !== 'string') err('chart.caption musí byť text.')
+    for (const k of Object.keys(c)) if (!['kind', 'src', 'alt', 'caption'].includes(k)) err(`chart (image) má nepodporované pole "${k}".`)
+    return true
+  }
+  if (c.kind !== 'line' && c.kind !== 'bar') err(`chart.kind "${String(c.kind)}" nie je podporovaný (line|bar|image).`)
   if (!isNonEmptyString(c.xLabel) || !isNonEmptyString(c.yLabel)) err('chart musí mať xLabel a yLabel.')
   if (!Array.isArray(c.x) || c.x.length === 0) {
     err('chart.x musí byť neprázdne pole.')
@@ -239,7 +262,7 @@ function validateFields(fields: unknown, err: (m: string) => void): ShortField[]
   return fields as ShortField[]
 }
 
-function validateQuestion(q: Rec, err: (m: string) => void): q is Rec & Question {
+function validateQuestion(q: Rec, err: (m: string) => void, vopts: ValidateOptions): q is Rec & Question {
   const type = q.type
   if (typeof type !== 'string' || !(QUESTION_TYPES as readonly string[]).includes(type)) {
     err(`Nepodporovaný type "${String(type)}".`)
@@ -269,7 +292,7 @@ function validateQuestion(q: Rec, err: (m: string) => void): q is Rec & Question
     if (q.instruction !== undefined && !INSTRUCTIONS.has(q.instruction as string))
       err(`Neplatná instruction "${String(q.instruction)}".`)
     if ((type === 'code_single' || type === 'code_multi') && !isNonEmptyString(q.code)) err(`${type} vyžaduje code.`)
-    if (type === 'graph_multi') validateChart(q.chart, err)
+    if (type === 'graph_multi') validateChart(q.chart, err, vopts)
   } else if (type === 'code_fill') {
     if (!isNonEmptyString(q.code)) err('code_fill vyžaduje code.')
     else validateBlanks(q.code, q.blanks, err)
@@ -284,7 +307,7 @@ function validateQuestion(q: Rec, err: (m: string) => void): q is Rec & Question
  * Files may be keyed with a folder prefix (e.g. "exam/week01.json", "general/week01.json"):
  * a week may appear once per folder (= per category bank), question IDs must be unique globally.
  */
-export function validateAll(files: Record<string, unknown>): {
+export function validateAll(files: Record<string, unknown>, opts: ValidateOptions = {}): {
   banks: { file: string; bank: WeekBank }[]
   issues: ValidationIssue[]
 } {
@@ -293,7 +316,7 @@ export function validateAll(files: Record<string, unknown>): {
   const globalIds = new Map<string, string>()
   const weeks = new Map<string, string>()
   for (const [file, raw] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) {
-    const res = validateWeekBank(raw, file)
+    const res = validateWeekBank(raw, file, opts)
     issues.push(...res.issues)
     if (!res.bank) continue
     const bank = res.bank
